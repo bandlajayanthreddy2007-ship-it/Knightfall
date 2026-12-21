@@ -4,6 +4,8 @@
 #include "board.hpp"
 
 #include <cstdint>
+#include <string>
+#include <vector>
 
 namespace knightfall {
 
@@ -14,6 +16,22 @@ constexpr std::uint8_t BLACK_KING_SIDE  = 4;
 constexpr std::uint8_t BLACK_QUEEN_SIDE = 8;
 
 constexpr std::uint8_t ALL_CASTLING_RIGHTS = 15;
+
+
+// Result returned by Position::validate().
+struct ValidationResult {
+
+    std::vector<std::string> errors;
+
+    bool isValid() const {
+        return errors.empty();
+    }
+
+    void addError(const std::string& error) {
+        errors.push_back(error);
+    }
+};
+
 
 struct Position {
 
@@ -39,6 +57,9 @@ struct Position {
     void setEnPassantSquare(int square);
 
     void clearEnPassantSquare();
+
+    // Checks position consistency without modifying the position.
+    ValidationResult validate() const;
 };
 
 }
