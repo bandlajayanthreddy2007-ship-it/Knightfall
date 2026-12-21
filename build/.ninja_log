@@ -1,7 +1,20 @@
 # ninja log v5
+2373	2856	1797860224901328083	CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o	6a20375ce26f74f3
 888	996	1797856569241141389	knightfall	b7adf1e497445ff9
 1	888	1797856569137141453	CMakeFiles/knightfall.dir/src/core/board.cpp.o	311c54bf0a0021a8
-0	847	1797856569085141485	CMakeFiles/knightfall.dir/src/main.cpp.o	e569adca312f3de8
+9	2374	1797860224419036284	CMakeFiles/knightfall.dir/src/main.cpp.o	e569adca312f3de8
 7	982	1797858637757790906	CMakeFiles/test_board.dir/src/core/board.cpp.o	9ea85c050b88c7c9
-7	966	1797858919740775005	CMakeFiles/test_board.dir/tests/test_board.cpp.o	43ec5a9a965a3e87
-967	1175	1797858919948774877	test_board	9c79dd1b3a7f8b5a
+10	2375	1797860224419036284	CMakeFiles/test_board.dir/tests/test_board.cpp.o	43ec5a9a965a3e87
+9	2373	1797860224419036284	CMakeFiles/knightfall.dir/src/core/attacks.cpp.o	91710a6f545062e5
+2375	2631	1797860224671036106	test_board	9c79dd1b3a7f8b5a
+9	861	1797860854449396403	CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o	6a20375ce26f74f3
+9	692	1797861117244951077	CMakeFiles/knightfall.dir/src/core/attacks.cpp.o	91710a6f545062e5
+692	1498	1797861118050950579	CMakeFiles/test_board.dir/tests/test_board.cpp.o	43ec5a9a965a3e87
+8	1550	1797861118098617216	CMakeFiles/knightfall.dir/src/core/board.cpp.o	311c54bf0a0021a8
+7	1572	1797861118124617200	CMakeFiles/knightfall.dir/src/main.cpp.o	e569adca312f3de8
+1572	1888	1797861118440950337	knightfall	ad14ff50f903ea95
+1888	2004	1797861118557950265	CMakeFiles/test_attacks.dir/src/core/attacks.cpp.o	75034c51fa77688d
+1498	2231	1797861118783283459	CMakeFiles/test_board.dir/src/core/board.cpp.o	9ea85c050b88c7c9
+1551	2250	1797861118804950113	CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o	6a20375ce26f74f3
+2231	2373	1797861118926283371	test_board	9c79dd1b3a7f8b5a
+2250	2391	1797861118943616693	test_attacks	5d401f9a587f9bd1

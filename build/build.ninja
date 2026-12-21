@@ -63,6 +63,13 @@ build CMakeFiles/knightfall.dir/src/core/board.cpp.o: CXX_COMPILER__knightfall_D
   OBJECT_DIR = CMakeFiles/knightfall.dir
   OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
 
+build CMakeFiles/knightfall.dir/src/core/attacks.cpp.o: CXX_COMPILER__knightfall_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_knightfall
+  DEP_FILE = CMakeFiles/knightfall.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/knightfall.dir
+  OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target knightfall
@@ -71,7 +78,7 @@ build CMakeFiles/knightfall.dir/src/core/board.cpp.o: CXX_COMPILER__knightfall_D
 #############################################
 # Link the executable knightfall
 
-build knightfall: CXX_EXECUTABLE_LINKER__knightfall_Debug CMakeFiles/knightfall.dir/src/main.cpp.o CMakeFiles/knightfall.dir/src/core/board.cpp.o
+build knightfall: CXX_EXECUTABLE_LINKER__knightfall_Debug CMakeFiles/knightfall.dir/src/main.cpp.o CMakeFiles/knightfall.dir/src/core/board.cpp.o CMakeFiles/knightfall.dir/src/core/attacks.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/knightfall.dir
@@ -120,6 +127,46 @@ build test_board: CXX_EXECUTABLE_LINKER__test_board_Debug CMakeFiles/test_board.
   TARGET_FILE = test_board
   TARGET_PDB = test_board.dbg
 
+# =============================================================================
+# Object build statements for EXECUTABLE target test_attacks
+
+
+#############################################
+# Order-only phony target for test_attacks
+
+build cmake_object_order_depends_target_test_attacks: phony || CMakeFiles/test_attacks.dir
+
+build CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o: CXX_COMPILER__test_attacks_Debug /home/jayanth-007/projects/Knightfall/tests/test_attacks.cpp || cmake_object_order_depends_target_test_attacks
+  DEP_FILE = CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_attacks.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_attacks.dir/tests
+
+build CMakeFiles/test_attacks.dir/src/core/attacks.cpp.o: CXX_COMPILER__test_attacks_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_test_attacks
+  DEP_FILE = CMakeFiles/test_attacks.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_attacks.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_attacks.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_attacks
+
+
+#############################################
+# Link the executable test_attacks
+
+build test_attacks: CXX_EXECUTABLE_LINKER__test_attacks_Debug CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o CMakeFiles/test_attacks.dir/src/core/attacks.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_attacks.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_attacks
+  TARGET_PDB = test_attacks.dbg
+
 
 #############################################
 # Utility command for edit_cache
@@ -154,7 +201,7 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 #############################################
 # Folder: /home/jayanth-007/projects/Knightfall/build
 
-build all: phony knightfall test_board
+build all: phony knightfall test_board test_attacks
 
 # =============================================================================
 # Built-in targets

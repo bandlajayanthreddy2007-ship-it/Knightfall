@@ -10,17 +10,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(knightfall
-    src/main.cpp
-    src/core/board.cpp
-)
+# Common compiler warnings
 
-target_include_directories(knightfall
-    PRIVATE ${PROJECT_SOURCE_DIR}/src
-)
-
-target_compile_options(knightfall
-    PRIVATE
+set(KNIGHTFALL_WARNINGS
     -Wall
     -Wextra
     -Wpedantic
@@ -28,17 +20,48 @@ target_compile_options(knightfall
     -Wshadow
 )
 
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_options(knightfall PRIVATE
-        -fsanitize=address,undefined
-        -fno-omit-frame-pointer
-    )
-    target_link_options(knightfall PRIVATE
-        -fsanitize=address,undefined
-    )
-endif()
+# Common Debug sanitizers
 
-# Board validation executable
+function(enable_debug_sanitizers target)
+
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+
+        target_compile_options(${target} PRIVATE
+            -fsanitize=address,undefined
+            -fno-omit-frame-pointer
+        )
+
+        target_link_options(${target} PRIVATE
+            -fsanitize=address,undefined
+        )
+
+    endif()
+
+endfunction()
+
+# =====================================
+# Main Chess Engine
+# =====================================
+
+add_executable(knightfall
+    src/main.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+)
+
+target_include_directories(knightfall
+    PRIVATE ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(knightfall
+    PRIVATE ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(knightfall)
+
+# =====================================
+# Board Validation Tests
+# =====================================
 
 add_executable(test_board
     tests/test_board.cpp
@@ -50,21 +73,28 @@ target_include_directories(test_board
 )
 
 target_compile_options(test_board
-    PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-    -Wconversion
-    -Wshadow
+    PRIVATE ${KNIGHTFALL_WARNINGS}
 )
 
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_options(test_board PRIVATE
-        -fsanitize=address,undefined
-        -fno-omit-frame-pointer
-    )
+enable_debug_sanitizers(test_board)
 
-    target_link_options(test_board PRIVATE
-        -fsanitize=address,undefined
-    )
-endif()
+# =====================================
+# Attack Generation Tests
+# =====================================
+
+add_executable(test_attacks
+    tests/test_attacks.cpp
+    src/core/attacks.cpp
+)
+
+target_include_directories(test_attacks
+    PRIVATE ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_attacks
+    PRIVATE ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_attacks)
+
+
