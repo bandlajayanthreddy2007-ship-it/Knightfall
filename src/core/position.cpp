@@ -141,15 +141,22 @@ ValidationResult Position::validate() const {
             ++blackSquare;
         }
 
+        // Calculate file and rank directly using square indices.
+        const int whiteFile = whiteSquare % 8;
+        const int whiteRank = whiteSquare / 8;
+
+        const int blackFile = blackSquare % 8;
+        const int blackRank = blackSquare / 8;
+
         const int fileDistance =
-            (fileOf(whiteSquare) > fileOf(blackSquare))
-            ? fileOf(whiteSquare) - fileOf(blackSquare)
-            : fileOf(blackSquare) - fileOf(whiteSquare);
+            (whiteFile > blackFile)
+            ? whiteFile - blackFile
+            : blackFile - whiteFile;
 
         const int rankDistance =
-            (rankOf(whiteSquare) > rankOf(blackSquare))
-            ? rankOf(whiteSquare) - rankOf(blackSquare)
-            : rankOf(blackSquare) - rankOf(whiteSquare);
+            (whiteRank > blackRank)
+            ? whiteRank - blackRank
+            : blackRank - whiteRank;
 
         if (fileDistance <= 1 && rankDistance <= 1) {
             result.addError("White and black kings cannot be adjacent.");
@@ -227,10 +234,14 @@ ValidationResult Position::validate() const {
             result.addError("En-passant target square must be empty.");
         }
 
+        // Convert integer square index to Square enum.
+        const Square epSquare =
+            static_cast<Square>(enPassantSquare);
+
         if (sideToMove == Color::WHITE) {
 
             // White can capture en passant only on rank 6.
-            if (rankOf(enPassantSquare) != 5) {
+            if (rankOf(epSquare) != 5) {
 
                 result.addError(
                     "En-passant target must be on rank 6 when White is to move."
@@ -258,7 +269,7 @@ ValidationResult Position::validate() const {
         else {
 
             // Black can capture en passant only on rank 3.
-            if (rankOf(enPassantSquare) != 2) {
+            if (rankOf(epSquare) != 2) {
 
                 result.addError(
                     "En-passant target must be on rank 3 when Black is to move."

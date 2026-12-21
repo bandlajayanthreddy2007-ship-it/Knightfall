@@ -60,6 +60,7 @@ add_executable(knightfall
     src/core/makemove.cpp
     src/core/fen.cpp
     src/core/perft.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -276,7 +277,6 @@ enable_debug_sanitizers(test_fen)
 
 add_test(NAME FENTests COMMAND test_fen)
 
-
 # ============================================================
 # Perft Tests
 # ============================================================
@@ -304,3 +304,26 @@ target_compile_options(test_perft PRIVATE
 enable_debug_sanitizers(test_perft)
 
 add_test(NAME PerftTests COMMAND test_perft)
+
+# ============================================================
+# Zobrist Hashing Tests
+# ============================================================
+
+add_executable(test_zobrist
+    tests/test_zobrist.cpp
+    src/core/board.cpp
+    src/core/position.cpp
+    src/core/zobrist.cpp
+)
+
+target_include_directories(test_zobrist PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_zobrist PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_zobrist)
+
+add_test(NAME ZobristTests COMMAND test_zobrist)

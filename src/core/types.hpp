@@ -98,3 +98,4 @@ constexpr PieceType typeOf(Piece p) {
 }
 
 }
+
