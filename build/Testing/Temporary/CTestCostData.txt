@@ -1,0 +1,11 @@
+BitboardTests 3 0.00514984
+BoardTests 3 0.00416982
+AttackTests 3 0.00396324
+PositionTests 3 0.00377161
+MoveTests 3 0.0041075
+MoveGenerationTests 3 0.00486401
+MakeUnmakeMoveTests 3 0.00427105
+LegalMoveTests 3 0.00486707
+FENTests 3 0.00496189
+PerftTests 1 1.76971
+---

@@ -5,11 +5,15 @@
 
 namespace knightfall {
 
-// Generate all squares attacked by a knight
+Bitboard pawnAttacks(Color color, Square sq);
 Bitboard knightAttacks(Square sq);
-
-// Generate all squares attacked by a king
 Bitboard kingAttacks(Square sq);
 
+Bitboard bishopAttacks(Square sq, Bitboard occupancy);
+Bitboard rookAttacks(Square sq, Bitboard occupancy);
+Bitboard queenAttacks(Square sq, Bitboard occupancy);
+
 }
+
+
 

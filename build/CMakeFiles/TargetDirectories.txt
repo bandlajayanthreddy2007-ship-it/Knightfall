@@ -1,5 +1,14 @@
 /home/jayanth-007/projects/Knightfall/build/CMakeFiles/knightfall.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_bitboard.dir
 /home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_board.dir
 /home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_attacks.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_position.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_move.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_movegen.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_makemove.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_legalmoves.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_fen.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test_perft.dir
+/home/jayanth-007/projects/Knightfall/build/CMakeFiles/test.dir
 /home/jayanth-007/projects/Knightfall/build/CMakeFiles/edit_cache.dir
 /home/jayanth-007/projects/Knightfall/build/CMakeFiles/rebuild_cache.dir

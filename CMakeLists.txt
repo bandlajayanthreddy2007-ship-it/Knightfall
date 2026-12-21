@@ -10,7 +10,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Common compiler warnings
+# Enable CTest
+enable_testing()
+
+# ============================================================
+# Common Compiler Warnings
+# ============================================================
 
 set(KNIGHTFALL_WARNINGS
     -Wall
@@ -20,7 +25,9 @@ set(KNIGHTFALL_WARNINGS
     -Wshadow
 )
 
-# Common Debug sanitizers
+# ============================================================
+# Common Debug Sanitizers
+# ============================================================
 
 function(enable_debug_sanitizers target)
 
@@ -39,62 +46,261 @@ function(enable_debug_sanitizers target)
 
 endfunction()
 
-# =====================================
+# ============================================================
 # Main Chess Engine
-# =====================================
+# ============================================================
 
 add_executable(knightfall
     src/main.cpp
     src/core/board.cpp
     src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/perft.cpp
 )
 
-target_include_directories(knightfall
-    PRIVATE ${PROJECT_SOURCE_DIR}/src
+target_include_directories(knightfall PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
 )
 
-target_compile_options(knightfall
-    PRIVATE ${KNIGHTFALL_WARNINGS}
+target_compile_options(knightfall PRIVATE
+    ${KNIGHTFALL_WARNINGS}
 )
 
 enable_debug_sanitizers(knightfall)
 
-# =====================================
-# Board Validation Tests
-# =====================================
+# ============================================================
+# Bitboard Tests
+# ============================================================
+
+add_executable(test_bitboard
+    tests/test_bitboard.cpp
+)
+
+target_include_directories(test_bitboard PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_bitboard PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_bitboard)
+
+add_test(NAME BitboardTests COMMAND test_bitboard)
+
+# ============================================================
+# Board Tests
+# ============================================================
 
 add_executable(test_board
     tests/test_board.cpp
     src/core/board.cpp
 )
 
-target_include_directories(test_board
-    PRIVATE ${PROJECT_SOURCE_DIR}/src
+target_include_directories(test_board PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
 )
 
-target_compile_options(test_board
-    PRIVATE ${KNIGHTFALL_WARNINGS}
+target_compile_options(test_board PRIVATE
+    ${KNIGHTFALL_WARNINGS}
 )
 
 enable_debug_sanitizers(test_board)
 
-# =====================================
+add_test(NAME BoardTests COMMAND test_board)
+
+# ============================================================
 # Attack Generation Tests
-# =====================================
+# ============================================================
 
 add_executable(test_attacks
     tests/test_attacks.cpp
     src/core/attacks.cpp
 )
 
-target_include_directories(test_attacks
-    PRIVATE ${PROJECT_SOURCE_DIR}/src
+target_include_directories(test_attacks PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
 )
 
-target_compile_options(test_attacks
-    PRIVATE ${KNIGHTFALL_WARNINGS}
+target_compile_options(test_attacks PRIVATE
+    ${KNIGHTFALL_WARNINGS}
 )
 
 enable_debug_sanitizers(test_attacks)
 
+add_test(NAME AttackTests COMMAND test_attacks)
 
+# ============================================================
+# Position Tests
+# ============================================================
+
+add_executable(test_position
+    tests/test_position.cpp
+    src/core/board.cpp
+    src/core/position.cpp
+)
+
+target_include_directories(test_position PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_position PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_position)
+
+add_test(NAME PositionTests COMMAND test_position)
+
+# ============================================================
+# Move Representation Tests
+# ============================================================
+
+add_executable(test_move
+    tests/test_move.cpp
+    src/core/move.cpp
+)
+
+target_include_directories(test_move PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_move PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_move)
+
+add_test(NAME MoveTests COMMAND test_move)
+
+# ============================================================
+# Move Generation Tests
+# ============================================================
+
+add_executable(test_movegen
+    tests/test_movegen.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+)
+
+target_include_directories(test_movegen PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_movegen PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_movegen)
+
+add_test(NAME MoveGenerationTests COMMAND test_movegen)
+
+# ============================================================
+# Make/Unmake Move Tests
+# ============================================================
+
+add_executable(test_makemove
+    tests/test_makemove.cpp
+    src/core/board.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/makemove.cpp
+)
+
+target_include_directories(test_makemove PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_makemove PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_makemove)
+
+add_test(NAME MakeUnmakeMoveTests COMMAND test_makemove)
+
+# ============================================================
+# Legal Move Generation Tests
+# ============================================================
+
+add_executable(test_legalmoves
+    tests/test_legalmoves.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+)
+
+target_include_directories(test_legalmoves PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_legalmoves PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_legalmoves)
+
+add_test(NAME LegalMoveTests COMMAND test_legalmoves)
+
+# ============================================================
+# FEN Tests
+# ============================================================
+
+add_executable(test_fen
+    tests/test_fen.cpp
+    src/core/board.cpp
+    src/core/position.cpp
+    src/core/fen.cpp
+)
+
+target_include_directories(test_fen PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_fen PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_fen)
+
+add_test(NAME FENTests COMMAND test_fen)
+
+
+# ============================================================
+# Perft Tests
+# ============================================================
+
+add_executable(test_perft
+    tests/test_perft.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/perft.cpp
+)
+
+target_include_directories(test_perft PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_perft PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_perft)
+
+add_test(NAME PerftTests COMMAND test_perft)

@@ -1,0 +1,180 @@
+Start testing: Dec 21 21:35 IST
+----------------------------------------------------------
+1/10 Testing: BitboardTests
+1/10 Test: BitboardTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_bitboard"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"BitboardTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All bitboard tests passed!
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"BitboardTests" end time: Dec 21 21:35 IST
+"BitboardTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/10 Testing: BoardTests
+2/10 Test: BoardTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_board"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"BoardTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+
+Knightfall Board Tests
+
+[PASS] Empty board initialisation
+[PASS] Starting position
+[PASS] Occupancy consistency
+[PASS] No overlapping pieces
+[PASS] Rank and file masks
+
+All board tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"BoardTests" end time: Dec 21 21:35 IST
+"BoardTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/10 Testing: AttackTests
+3/10 Test: AttackTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_attacks"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"AttackTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All Knightfall attack tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"AttackTests" end time: Dec 21 21:35 IST
+"AttackTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/10 Testing: PositionTests
+4/10 Test: PositionTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_position"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"PositionTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All Knightfall position tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"PositionTests" end time: Dec 21 21:35 IST
+"PositionTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/10 Testing: MoveTests
+5/10 Test: MoveTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_move"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"MoveTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All Knightfall move tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"MoveTests" end time: Dec 21 21:35 IST
+"MoveTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/10 Testing: MoveGenerationTests
+6/10 Test: MoveGenerationTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_movegen"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"MoveGenerationTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All Knightfall move-generation tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"MoveGenerationTests" end time: Dec 21 21:35 IST
+"MoveGenerationTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/10 Testing: MakeUnmakeMoveTests
+7/10 Test: MakeUnmakeMoveTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_makemove"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"MakeUnmakeMoveTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All make/unmake move tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"MakeUnmakeMoveTests" end time: Dec 21 21:35 IST
+"MakeUnmakeMoveTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/10 Testing: LegalMoveTests
+8/10 Test: LegalMoveTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_legalmoves"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"LegalMoveTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All legal move tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"LegalMoveTests" end time: Dec 21 21:35 IST
+"LegalMoveTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/10 Testing: FENTests
+9/10 Test: FENTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_fen"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"FENTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+All FEN tests passed!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"FENTests" end time: Dec 21 21:35 IST
+"FENTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/10 Testing: PerftTests
+10/10 Test: PerftTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_perft"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"PerftTests" start time: Dec 21 21:35 IST
+Output:
+----------------------------------------------------------
+Starting Position Perft: PASSED
+
+========== KIWIPETE PERFT ==========
+Depth 1: 48 (Expected: 48)
+Depth 2: 2039 (Expected: 2039)
+Depth 3: 97862 (Expected: 97862)
+Kiwipete Perft: PASSED
+
+All Perft tests passed!
+<end of output>
+Test time =   1.77 sec
+----------------------------------------------------------
+Test Passed.
+"PerftTests" end time: Dec 21 21:35 IST
+"PerftTests" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Dec 21 21:35 IST
