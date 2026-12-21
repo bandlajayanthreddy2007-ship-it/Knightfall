@@ -1,4 +1,7 @@
 # ninja log v5
-0	847	1797856569085141485	CMakeFiles/knightfall.dir/src/main.cpp.o	e569adca312f3de8
-1	888	1797856569137141453	CMakeFiles/knightfall.dir/src/core/board.cpp.o	311c54bf0a0021a8
 888	996	1797856569241141389	knightfall	b7adf1e497445ff9
+1	888	1797856569137141453	CMakeFiles/knightfall.dir/src/core/board.cpp.o	311c54bf0a0021a8
+0	847	1797856569085141485	CMakeFiles/knightfall.dir/src/main.cpp.o	e569adca312f3de8
+7	982	1797858637757790906	CMakeFiles/test_board.dir/src/core/board.cpp.o	9ea85c050b88c7c9
+7	966	1797858919740775005	CMakeFiles/test_board.dir/tests/test_board.cpp.o	43ec5a9a965a3e87
+967	1175	1797858919948774877	test_board	9c79dd1b3a7f8b5a
