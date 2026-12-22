@@ -1,6 +1,7 @@
 
 #include "core/position.hpp"
 #include "core/bitboard.hpp"
+#include "core/zobrist.hpp"
 
 #include <cassert>
 
@@ -15,6 +16,9 @@ void Position::setStartingPosition() {
     enPassantSquare = -1;
     halfmoveClock = 0;
     fullmoveNumber = 1;
+
+    // Initialize the Zobrist hash for the starting position.
+    zobristHash = computeZobristHash(*this);
 }
 
 
@@ -141,7 +145,6 @@ ValidationResult Position::validate() const {
             ++blackSquare;
         }
 
-        // Calculate file and rank directly using square indices.
         const int whiteFile = whiteSquare % 8;
         const int whiteRank = whiteSquare / 8;
 
@@ -168,7 +171,6 @@ ValidationResult Position::validate() const {
     // 5. Validate castling rights
     // -------------------------------------------------
 
-    // White king-side: king on e1, rook on h1.
     if (hasCastlingRight(WHITE_KING_SIDE)) {
 
         if ((whiteKing & squareBB(4)) == EMPTY_BB ||
@@ -180,7 +182,6 @@ ValidationResult Position::validate() const {
         }
     }
 
-    // White queen-side: king on e1, rook on a1.
     if (hasCastlingRight(WHITE_QUEEN_SIDE)) {
 
         if ((whiteKing & squareBB(4)) == EMPTY_BB ||
@@ -192,7 +193,6 @@ ValidationResult Position::validate() const {
         }
     }
 
-    // Black king-side: king on e8, rook on h8.
     if (hasCastlingRight(BLACK_KING_SIDE)) {
 
         if ((blackKing & squareBB(60)) == EMPTY_BB ||
@@ -204,7 +204,6 @@ ValidationResult Position::validate() const {
         }
     }
 
-    // Black queen-side: king on e8, rook on a8.
     if (hasCastlingRight(BLACK_QUEEN_SIDE)) {
 
         if ((blackKing & squareBB(60)) == EMPTY_BB ||
@@ -228,19 +227,16 @@ ValidationResult Position::validate() const {
     }
     else if (enPassantSquare != -1) {
 
-        // The target square must be empty.
         if ((calculatedAll & squareBB(enPassantSquare)) != EMPTY_BB) {
 
             result.addError("En-passant target square must be empty.");
         }
 
-        // Convert integer square index to Square enum.
         const Square epSquare =
             static_cast<Square>(enPassantSquare);
 
         if (sideToMove == Color::WHITE) {
 
-            // White can capture en passant only on rank 6.
             if (rankOf(epSquare) != 5) {
 
                 result.addError(
@@ -249,7 +245,6 @@ ValidationResult Position::validate() const {
             }
             else {
 
-                // Black pawn must have just moved to rank 5.
                 const int pawnSquare = enPassantSquare - 8;
                 const int originalSquare = enPassantSquare + 8;
 
@@ -268,7 +263,6 @@ ValidationResult Position::validate() const {
         }
         else {
 
-            // Black can capture en passant only on rank 3.
             if (rankOf(epSquare) != 2) {
 
                 result.addError(
@@ -277,7 +271,6 @@ ValidationResult Position::validate() const {
             }
             else {
 
-                // White pawn must have just moved to rank 4.
                 const int pawnSquare = enPassantSquare + 8;
                 const int originalSquare = enPassantSquare - 8;
 
@@ -314,4 +307,5 @@ ValidationResult Position::validate() const {
 }
 
 }
+
 

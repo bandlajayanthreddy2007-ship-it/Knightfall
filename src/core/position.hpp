@@ -37,6 +37,9 @@ struct Position {
 
     Board board{};
 
+    // Incremental Zobrist hash of the current position.
+    std::uint64_t zobristHash = 0;
+
     Color sideToMove = Color::WHITE;
 
     std::uint8_t castlingRights = ALL_CASTLING_RIGHTS;
@@ -63,3 +66,4 @@ struct Position {
 };
 
 }
+

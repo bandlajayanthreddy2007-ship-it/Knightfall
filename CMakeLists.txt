@@ -10,7 +10,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Enable CTest
 enable_testing()
 
 # ============================================================
@@ -61,6 +60,9 @@ add_executable(knightfall
     src/core/fen.cpp
     src/core/perft.cpp
     src/core/zobrist.cpp
+    src/core/draw.cpp
+    src/core/game_state.cpp
+    src/core/evaluation.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -143,6 +145,7 @@ add_executable(test_position
     tests/test_position.cpp
     src/core/board.cpp
     src/core/position.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(test_position PRIVATE
@@ -190,6 +193,7 @@ add_executable(test_movegen
     src/core/move.cpp
     src/core/movegen.cpp
     src/core/makemove.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(test_movegen PRIVATE
@@ -214,6 +218,7 @@ add_executable(test_makemove
     src/core/position.cpp
     src/core/move.cpp
     src/core/makemove.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(test_makemove PRIVATE
@@ -240,6 +245,7 @@ add_executable(test_legalmoves
     src/core/move.cpp
     src/core/movegen.cpp
     src/core/makemove.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(test_legalmoves PRIVATE
@@ -263,6 +269,7 @@ add_executable(test_fen
     src/core/board.cpp
     src/core/position.cpp
     src/core/fen.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(test_fen PRIVATE
@@ -291,6 +298,7 @@ add_executable(test_perft
     src/core/makemove.cpp
     src/core/fen.cpp
     src/core/perft.cpp
+    src/core/zobrist.cpp
 )
 
 target_include_directories(test_perft PRIVATE
@@ -313,6 +321,8 @@ add_executable(test_zobrist
     tests/test_zobrist.cpp
     src/core/board.cpp
     src/core/position.cpp
+    src/core/move.cpp
+    src/core/makemove.cpp
     src/core/zobrist.cpp
 )
 
@@ -327,3 +337,147 @@ target_compile_options(test_zobrist PRIVATE
 enable_debug_sanitizers(test_zobrist)
 
 add_test(NAME ZobristTests COMMAND test_zobrist)
+
+# ============================================================
+# Draw Detection Tests
+# ============================================================
+
+add_executable(test_draw
+    tests/test_draw.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+    src/core/draw.cpp
+)
+
+target_include_directories(test_draw PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_draw PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_draw)
+
+add_test(NAME DrawTests COMMAND test_draw)
+
+# ============================================================
+# Game State Tests
+# ============================================================
+
+add_executable(test_game_state
+    tests/test_game_state.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+    src/core/draw.cpp
+    src/core/game_state.cpp
+)
+
+target_include_directories(test_game_state PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_game_state PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_game_state)
+
+add_test(NAME GameStateTests COMMAND test_game_state)
+
+# ============================================================
+# Evaluation Tests
+# ============================================================
+
+add_executable(test_evaluation
+    tests/test_evaluation.cpp
+    src/core/board.cpp
+    src/core/position.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+    src/core/evaluation.cpp
+    src/core/attacks.cpp
+)
+
+target_include_directories(test_evaluation PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_evaluation PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_evaluation)
+
+add_test(NAME EvaluationTests COMMAND test_evaluation)
+
+# ============================================================
+# Perft Divide Diagnostic
+# ============================================================
+
+add_executable(test_perft_divide
+    tests/test_perft_divide.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/perft.cpp
+    src/core/zobrist.cpp
+)
+
+target_include_directories(test_perft_divide PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_perft_divide PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_perft_divide)
+
+
+# ============================================================
+# Recursive Make/Unmake Integrity Tests
+# ============================================================
+
+add_executable(test_make_unmake_integrity
+    tests/test_make_unmake_integrity.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+)
+
+target_include_directories(test_make_unmake_integrity PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_make_unmake_integrity PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_make_unmake_integrity)
+
+add_test(
+    NAME MakeUnmakeIntegrityTests
+    COMMAND test_make_unmake_integrity
+)

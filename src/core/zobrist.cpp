@@ -4,6 +4,7 @@
 #include "core/bitboard.hpp"
 
 #include <array>
+#include <cassert>
 #include <cstdint>
 
 namespace knightfall {
@@ -26,7 +27,6 @@ struct ZobristKeys {
 
 };
 
-
 // SplitMix64 pseudo-random number generator.
 ZobristKey splitMix64(ZobristKey& state) {
 
@@ -37,7 +37,6 @@ ZobristKey splitMix64(ZobristKey& state) {
 
     return z ^ (z >> 31);
 }
-
 
 // Generate all Zobrist keys deterministically.
 ZobristKeys generateZobristKeys() {
@@ -68,12 +67,10 @@ ZobristKeys generateZobristKeys() {
     return keys;
 }
 
-
 // Generated once and reused.
 const ZobristKeys ZOBRIST = generateZobristKeys();
 
 }
-
 
 // -------------------------------------------------
 // Complete Zobrist hash calculation
@@ -97,17 +94,14 @@ ZobristKey computeZobristHash(const Position& position) {
         }
     }
 
-
     // 2. Side to move.
     if (position.sideToMove == Color::BLACK) {
 
         hash ^= ZOBRIST.sideToMove;
     }
 
-
     // 3. Castling rights.
     hash ^= ZOBRIST.castling[position.castlingRights & 0x0F];
-
 
     // 4. En-passant file.
     if (position.enPassantSquare >= 0 &&
@@ -118,8 +112,38 @@ ZobristKey computeZobristHash(const Position& position) {
         hash ^= ZOBRIST.enPassant[file];
     }
 
-
     return hash;
+}
+
+// -------------------------------------------------
+// Individual Zobrist key accessors
+// -------------------------------------------------
+
+ZobristKey zobristPieceSquareKey(int pieceIndex, int square) {
+
+    assert(pieceIndex >= 0 && pieceIndex < 12);
+    assert(square >= 0 && square < 64);
+
+    return ZOBRIST.pieceSquare[pieceIndex][square];
+}
+
+ZobristKey zobristSideToMoveKey() {
+
+    return ZOBRIST.sideToMove;
+}
+
+ZobristKey zobristCastlingKey(std::uint8_t rights) {
+
+    assert(rights <= 15);
+
+    return ZOBRIST.castling[rights];
+}
+
+ZobristKey zobristEnPassantKey(int file) {
+
+    assert(file >= 0 && file < 8);
+
+    return ZOBRIST.enPassant[file];
 }
 
 }

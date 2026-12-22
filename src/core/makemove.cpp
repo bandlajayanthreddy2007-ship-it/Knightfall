@@ -1,6 +1,7 @@
 
 #include "core/makemove.hpp"
 #include "core/bitboard.hpp"
+#include "core/zobrist.hpp"
 
 #include <cassert>
 
@@ -9,7 +10,9 @@ namespace knightfall {
 namespace {
 
 Piece pieceAt(const Board& board, int square) {
+
     for (int i = 0; i < 12; ++i) {
+
         if (getBit(board.pieces[i], square)) {
             return static_cast<Piece>(i + 1);
         }
@@ -18,20 +21,49 @@ Piece pieceAt(const Board& board, int square) {
     return Piece::NONE;
 }
 
+
 void removePiece(Board& board, Piece piece, int square) {
+
     assert(isValidPiece(piece));
+
     clearBit(board.pieces[pieceIndex(piece)], square);
 }
 
+
 void addPiece(Board& board, Piece piece, int square) {
+
     assert(isValidPiece(piece));
+
     setBit(board.pieces[pieceIndex(piece)], square);
 }
 
-Piece promotedPiece(Color color, PieceType type) {
-    const int base = color == Color::WHITE ? 1 : 7;
-    return static_cast<Piece>(base + static_cast<int>(type));
+
+// Update the hash contribution of a piece on a square.
+void xorPieceSquareHash(
+    Position& position,
+    Piece piece,
+    int square
+) {
+
+    assert(isValidPiece(piece));
+
+    position.zobristHash ^=
+        zobristPieceSquareKey(
+            static_cast<int>(pieceIndex(piece)),
+            square
+        );
 }
+
+
+Piece promotedPiece(Color color, PieceType type) {
+
+    const int base = color == Color::WHITE ? 1 : 7;
+
+    return static_cast<Piece>(
+        base + static_cast<int>(type)
+    );
+}
+
 
 void updateCastlingRights(
     Position& position,
@@ -40,32 +72,54 @@ void updateCastlingRights(
     int from,
     int capturedSquare
 ) {
+
     // Moving a king removes both castling rights for that side.
     if (movingPiece == Piece::W_KING) {
+
         position.clearCastlingRight(WHITE_KING_SIDE);
         position.clearCastlingRight(WHITE_QUEEN_SIDE);
+
     } else if (movingPiece == Piece::B_KING) {
+
         position.clearCastlingRight(BLACK_KING_SIDE);
         position.clearCastlingRight(BLACK_QUEEN_SIDE);
     }
 
+
     // Moving a rook from its original square removes that right.
     if (movingPiece == Piece::W_ROOK) {
-        if (from == 0) position.clearCastlingRight(WHITE_QUEEN_SIDE);
-        if (from == 7) position.clearCastlingRight(WHITE_KING_SIDE);
+
+        if (from == 0) {
+            position.clearCastlingRight(WHITE_QUEEN_SIDE);
+        }
+
+        if (from == 7) {
+            position.clearCastlingRight(WHITE_KING_SIDE);
+        }
+
     } else if (movingPiece == Piece::B_ROOK) {
-        if (from == 56) position.clearCastlingRight(BLACK_QUEEN_SIDE);
-        if (from == 63) position.clearCastlingRight(BLACK_KING_SIDE);
+
+        if (from == 56) {
+            position.clearCastlingRight(BLACK_QUEEN_SIDE);
+        }
+
+        if (from == 63) {
+            position.clearCastlingRight(BLACK_KING_SIDE);
+        }
     }
 
-    // Capturing a rook on its original square removes its castling right.
+
+    // Capturing a rook on its original square removes that right.
     if (capturedPiece == Piece::W_ROOK) {
+
         if (capturedSquare == 0) {
             position.clearCastlingRight(WHITE_QUEEN_SIDE);
         } else if (capturedSquare == 7) {
             position.clearCastlingRight(WHITE_KING_SIDE);
         }
+
     } else if (capturedPiece == Piece::B_ROOK) {
+
         if (capturedSquare == 56) {
             position.clearCastlingRight(BLACK_QUEEN_SIDE);
         } else if (capturedSquare == 63) {
@@ -74,38 +128,60 @@ void updateCastlingRights(
     }
 }
 
-void moveCastlingRook(Board& board, Color color, bool kingSide, bool undo) {
+
+void moveCastlingRook(
+    Board& board,
+    Color color,
+    bool kingSide,
+    bool undo
+) {
+
     int rookFrom;
     int rookTo;
+
     Piece rook;
 
     if (color == Color::WHITE) {
+
         rook = Piece::W_ROOK;
+
         rookFrom = kingSide ? 7 : 0;
         rookTo = kingSide ? 5 : 3;
+
     } else {
+
         rook = Piece::B_ROOK;
+
         rookFrom = kingSide ? 63 : 56;
         rookTo = kingSide ? 61 : 59;
     }
 
     if (undo) {
+
         removePiece(board, rook, rookTo);
         addPiece(board, rook, rookFrom);
+
     } else {
+
         removePiece(board, rook, rookFrom);
         addPiece(board, rook, rookTo);
     }
 }
 
+
 } // anonymous namespace
 
+
+// ============================================================
+// MAKE MOVE
+// ============================================================
 
 void makeMove(
     Position& position,
     const Move& move,
     UndoInfo& undo
 ) {
+
     Board& board = position.board;
 
     const int from = squareIndex(move.from);
@@ -118,47 +194,166 @@ void makeMove(
 
     const Color us = position.sideToMove;
 
-    // Save the current position state.
+
+    // --------------------------------------------------------
+    // 1. Save previous position state
+    // --------------------------------------------------------
+
     undo.movedPiece = movingPiece;
+
     undo.previousSideToMove = position.sideToMove;
     undo.previousCastlingRights = position.castlingRights;
     undo.previousEnPassantSquare = position.enPassantSquare;
+
     undo.previousHalfmoveClock = position.halfmoveClock;
     undo.previousFullmoveNumber = position.fullmoveNumber;
 
-    // Determine the captured piece and its square.
+    undo.previousZobristHash = position.zobristHash;
+
+
+    // --------------------------------------------------------
+    // 2. Remove old en-passant hash contribution
+    // --------------------------------------------------------
+
+    if (position.enPassantSquare >= 0) {
+
+        position.zobristHash ^=
+            zobristEnPassantKey(
+                position.enPassantSquare % 8
+            );
+    }
+
+
+    // --------------------------------------------------------
+    // 3. Determine captured piece and square
+    // --------------------------------------------------------
+
     undo.capturedSquare = to;
 
     if (move.flag == MoveFlag::EN_PASSANT) {
-        const int direction = us == Color::WHITE ? 8 : -8;
+
+        const int direction =
+            us == Color::WHITE ? 8 : -8;
+
         undo.capturedSquare = to - direction;
     }
 
-    undo.capturedPiece = pieceAt(board, undo.capturedSquare);
+    undo.capturedPiece =
+        pieceAt(board, undo.capturedSquare);
 
-    // Remove the moving piece from its original square.
-    removePiece(board, movingPiece, from);
 
-    // Remove the captured piece, if any.
+    // --------------------------------------------------------
+    // 4. Update piece-square hash contributions
+    // --------------------------------------------------------
+
+    // Remove moving piece from its original square.
+    xorPieceSquareHash(position, movingPiece, from);
+
+
+    // Remove captured piece from its square.
     if (isValidPiece(undo.capturedPiece)) {
-        removePiece(board, undo.capturedPiece, undo.capturedSquare);
+
+        xorPieceSquareHash(
+            position,
+            undo.capturedPiece,
+            undo.capturedSquare
+        );
     }
 
-    // Add the moving piece or promoted piece to the destination.
+
+    // Add moving or promoted piece to destination.
     if (move.isPromotion()) {
-        addPiece(board, promotedPiece(us, move.promotion), to);
+
+        const Piece promoted = promotedPiece(
+            us,
+            move.promotion
+        );
+
+        xorPieceSquareHash(position, promoted, to);
+
     } else {
+
+        xorPieceSquareHash(position, movingPiece, to);
+    }
+
+
+    // --------------------------------------------------------
+    // 5. Update board pieces
+    // --------------------------------------------------------
+
+    removePiece(board, movingPiece, from);
+
+    if (isValidPiece(undo.capturedPiece)) {
+
+        removePiece(
+            board,
+            undo.capturedPiece,
+            undo.capturedSquare
+        );
+    }
+
+
+    if (move.isPromotion()) {
+
+        addPiece(
+            board,
+            promotedPiece(us, move.promotion),
+            to
+        );
+
+    } else {
+
         addPiece(board, movingPiece, to);
     }
 
-    // Move the rook during castling.
-    if (move.flag == MoveFlag::KING_CASTLE) {
-        moveCastlingRook(board, us, true, false);
-    } else if (move.flag == MoveFlag::QUEEN_CASTLE) {
-        moveCastlingRook(board, us, false, false);
+
+    // --------------------------------------------------------
+    // 6. Castling rook movement and hash update
+    // --------------------------------------------------------
+
+    if (move.flag == MoveFlag::KING_CASTLE ||
+        move.flag == MoveFlag::QUEEN_CASTLE) {
+
+        const bool kingSide =
+            move.flag == MoveFlag::KING_CASTLE;
+
+        const Piece rook =
+            us == Color::WHITE
+            ? Piece::W_ROOK
+            : Piece::B_ROOK;
+
+        const int rookFrom =
+            us == Color::WHITE
+            ? (kingSide ? 7 : 0)
+            : (kingSide ? 63 : 56);
+
+        const int rookTo =
+            us == Color::WHITE
+            ? (kingSide ? 5 : 3)
+            : (kingSide ? 61 : 59);
+
+
+        // Update rook hash contribution.
+        xorPieceSquareHash(position, rook, rookFrom);
+        xorPieceSquareHash(position, rook, rookTo);
+
+
+        moveCastlingRook(
+            board,
+            us,
+            kingSide,
+            false
+        );
     }
 
-    // Update castling rights.
+
+    // --------------------------------------------------------
+    // 7. Update castling rights and hash
+    // --------------------------------------------------------
+
+    const std::uint8_t oldCastlingRights =
+        position.castlingRights;
+
     updateCastlingRights(
         position,
         movingPiece,
@@ -167,40 +362,91 @@ void makeMove(
         undo.capturedSquare
     );
 
-    // Update en passant target.
+    if (oldCastlingRights != position.castlingRights) {
+
+        position.zobristHash ^=
+            zobristCastlingKey(oldCastlingRights);
+
+        position.zobristHash ^=
+            zobristCastlingKey(position.castlingRights);
+    }
+
+
+    // --------------------------------------------------------
+    // 8. Update en-passant target and hash
+    // --------------------------------------------------------
+
     position.clearEnPassantSquare();
 
     if (move.flag == MoveFlag::DOUBLE_PAWN_PUSH) {
-        const int direction = us == Color::WHITE ? 8 : -8;
+
+        const int direction =
+            us == Color::WHITE ? 8 : -8;
+
         position.setEnPassantSquare(from + direction);
     }
 
-    // Update the halfmove clock.
+
+    if (position.enPassantSquare >= 0) {
+
+        position.zobristHash ^=
+            zobristEnPassantKey(
+                position.enPassantSquare % 8
+            );
+    }
+
+
+    // --------------------------------------------------------
+    // 9. Update move counters
+    // --------------------------------------------------------
+
     if (typeOf(movingPiece) == PieceType::PAWN ||
         isValidPiece(undo.capturedPiece)) {
+
         position.halfmoveClock = 0;
+
     } else {
+
         ++position.halfmoveClock;
     }
 
-    // Fullmove number increments after Black's move.
+
     if (us == Color::BLACK) {
         ++position.fullmoveNumber;
     }
 
-    // Switch the side to move.
+
+    // --------------------------------------------------------
+    // 10. Switch side to move and update hash
+    // --------------------------------------------------------
+
     position.sideToMove =
-        us == Color::WHITE ? Color::BLACK : Color::WHITE;
+        us == Color::WHITE
+        ? Color::BLACK
+        : Color::WHITE;
+
+    position.zobristHash ^=
+        zobristSideToMoveKey();
+
+
+    // --------------------------------------------------------
+    // 11. Update occupancy
+    // --------------------------------------------------------
 
     board.updateOccupancy();
 }
 
+
+// ============================================================
+// UNMAKE MOVE
+// ============================================================
 
 void unmakeMove(
     Position& position,
     const Move& move,
     const UndoInfo& undo
 ) {
+
     Board& board = position.board;
 
     const int from = squareIndex(move.from);
@@ -208,33 +454,90 @@ void unmakeMove(
 
     const Color us = undo.previousSideToMove;
 
-    // Remove the piece currently occupying the destination.
-    const Piece destinationPiece = pieceAt(board, to);
+
+    // --------------------------------------------------------
+    // 1. Remove piece currently occupying destination
+    // --------------------------------------------------------
+
+    const Piece destinationPiece =
+        pieceAt(board, to);
+
     removePiece(board, destinationPiece, to);
 
-    // Restore the original moving piece.
+
+    // --------------------------------------------------------
+    // 2. Restore original moving piece
+    // --------------------------------------------------------
+
     addPiece(board, undo.movedPiece, from);
 
-    // Restore the captured piece.
+
+    // --------------------------------------------------------
+    // 3. Restore captured piece
+    // --------------------------------------------------------
+
     if (isValidPiece(undo.capturedPiece)) {
-        addPiece(board, undo.capturedPiece, undo.capturedSquare);
+
+        addPiece(
+            board,
+            undo.capturedPiece,
+            undo.capturedSquare
+        );
     }
 
-    // Reverse the rook movement during castling.
+
+    // --------------------------------------------------------
+    // 4. Reverse castling rook movement
+    // --------------------------------------------------------
+
     if (move.flag == MoveFlag::KING_CASTLE) {
-        moveCastlingRook(board, us, true, true);
+
+        moveCastlingRook(
+            board,
+            us,
+            true,
+            true
+        );
+
     } else if (move.flag == MoveFlag::QUEEN_CASTLE) {
-        moveCastlingRook(board, us, false, true);
+
+        moveCastlingRook(
+            board,
+            us,
+            false,
+            true
+        );
     }
 
-    // Restore position metadata.
+
+    // --------------------------------------------------------
+    // 5. Restore previous position metadata
+    // --------------------------------------------------------
+
     position.sideToMove = undo.previousSideToMove;
+
     position.castlingRights = undo.previousCastlingRights;
+
     position.enPassantSquare = undo.previousEnPassantSquare;
+
     position.halfmoveClock = undo.previousHalfmoveClock;
+
     position.fullmoveNumber = undo.previousFullmoveNumber;
+
+
+    // --------------------------------------------------------
+    // 6. Restore previous Zobrist hash
+    // --------------------------------------------------------
+
+    position.zobristHash = undo.previousZobristHash;
+
+
+    // --------------------------------------------------------
+    // 7. Restore occupancy
+    // --------------------------------------------------------
 
     board.updateOccupancy();
 }
 
 } // namespace knightfall
+

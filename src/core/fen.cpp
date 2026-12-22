@@ -1,6 +1,7 @@
 
 #include "core/fen.hpp"
 #include "core/bitboard.hpp"
+#include "core/zobrist.hpp"
 
 #include <array>
 #include <cctype>
@@ -202,7 +203,6 @@ bool parseFEN(const std::string& fen, Position& position) {
                 default: return false;
             }
 
-            // Reject duplicate castling symbols.
             if ((parsed.castlingRights & right) != 0) {
                 return false;
             }
@@ -224,8 +224,6 @@ bool parseFEN(const std::string& fen, Position& position) {
             return false;
         }
 
-        // If White is to move, the target must be on rank 6.
-        // If Black is to move, the target must be on rank 3.
         const int expectedRank =
             (parsed.sideToMove == Color::WHITE) ? 5 : 2;
 
@@ -249,8 +247,17 @@ bool parseFEN(const std::string& fen, Position& position) {
         return false;
     }
 
-    // Update aggregate occupancy bitboards.
+    // --------------------------------------------------------
+    // 6. Update occupancy bitboards
+    // --------------------------------------------------------
+
     parsed.board.updateOccupancy();
+
+    // --------------------------------------------------------
+    // 7. Initialize Zobrist hash
+    // --------------------------------------------------------
+
+    parsed.zobristHash = computeZobristHash(parsed);
 
     // Only modify the caller's position after successful parsing.
     position = parsed;

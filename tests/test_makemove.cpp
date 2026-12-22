@@ -34,7 +34,8 @@ bool samePosition(const Position& a, const Position& b) {
            a.castlingRights == b.castlingRights &&
            a.enPassantSquare == b.enPassantSquare &&
            a.halfmoveClock == b.halfmoveClock &&
-           a.fullmoveNumber == b.fullmoveNumber;
+           a.fullmoveNumber == b.fullmoveNumber &&
+           a.zobristHash == b.zobristHash;
 }
 
 void testMakeUnmake(
@@ -159,8 +160,8 @@ void testEnPassant() {
 
     addTestPiece(position, Piece::W_KING, 4);
     addTestPiece(position, Piece::B_KING, 60);
-    addTestPiece(position, Piece::W_PAWN, 36); // E5
-    addTestPiece(position, Piece::B_PAWN, 35); // D5
+    addTestPiece(position, Piece::W_PAWN, 36);
+    addTestPiece(position, Piece::B_PAWN, 35);
 
     position.enPassantSquare = squareIndex(Square::D6);
     position.board.updateOccupancy();
@@ -199,7 +200,7 @@ void testPromotion() {
 
     addTestPiece(position, Piece::W_KING, 4);
     addTestPiece(position, Piece::B_KING, 60);
-    addTestPiece(position, Piece::W_PAWN, 48); // A7
+    addTestPiece(position, Piece::W_PAWN, 48);
 
     position.board.updateOccupancy();
 
@@ -235,8 +236,8 @@ void testPromotionCapture() {
 
     addTestPiece(position, Piece::W_KING, 4);
     addTestPiece(position, Piece::B_KING, 60);
-    addTestPiece(position, Piece::W_PAWN, 54); // G7
-    addTestPiece(position, Piece::B_ROOK, 63); // H8
+    addTestPiece(position, Piece::W_PAWN, 54);
+    addTestPiece(position, Piece::B_ROOK, 63);
 
     position.board.updateOccupancy();
 
@@ -428,3 +429,4 @@ int main() {
 
     return 0;
 }
+
