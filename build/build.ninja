@@ -112,6 +112,34 @@ build CMakeFiles/knightfall.dir/src/core/perft.cpp.o: CXX_COMPILER__knightfall_D
   OBJECT_DIR = CMakeFiles/knightfall.dir
   OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
 
+build CMakeFiles/knightfall.dir/src/core/zobrist.cpp.o: CXX_COMPILER__knightfall_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_knightfall
+  DEP_FILE = CMakeFiles/knightfall.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/knightfall.dir
+  OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
+
+build CMakeFiles/knightfall.dir/src/core/draw.cpp.o: CXX_COMPILER__knightfall_Debug /home/jayanth-007/projects/Knightfall/src/core/draw.cpp || cmake_object_order_depends_target_knightfall
+  DEP_FILE = CMakeFiles/knightfall.dir/src/core/draw.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/knightfall.dir
+  OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
+
+build CMakeFiles/knightfall.dir/src/core/game_state.cpp.o: CXX_COMPILER__knightfall_Debug /home/jayanth-007/projects/Knightfall/src/core/game_state.cpp || cmake_object_order_depends_target_knightfall
+  DEP_FILE = CMakeFiles/knightfall.dir/src/core/game_state.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/knightfall.dir
+  OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
+
+build CMakeFiles/knightfall.dir/src/core/evaluation.cpp.o: CXX_COMPILER__knightfall_Debug /home/jayanth-007/projects/Knightfall/src/core/evaluation.cpp || cmake_object_order_depends_target_knightfall
+  DEP_FILE = CMakeFiles/knightfall.dir/src/core/evaluation.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/knightfall.dir
+  OBJECT_FILE_DIR = CMakeFiles/knightfall.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target knightfall
@@ -120,7 +148,7 @@ build CMakeFiles/knightfall.dir/src/core/perft.cpp.o: CXX_COMPILER__knightfall_D
 #############################################
 # Link the executable knightfall
 
-build knightfall: CXX_EXECUTABLE_LINKER__knightfall_Debug CMakeFiles/knightfall.dir/src/main.cpp.o CMakeFiles/knightfall.dir/src/core/board.cpp.o CMakeFiles/knightfall.dir/src/core/attacks.cpp.o CMakeFiles/knightfall.dir/src/core/position.cpp.o CMakeFiles/knightfall.dir/src/core/move.cpp.o CMakeFiles/knightfall.dir/src/core/movegen.cpp.o CMakeFiles/knightfall.dir/src/core/makemove.cpp.o CMakeFiles/knightfall.dir/src/core/fen.cpp.o CMakeFiles/knightfall.dir/src/core/perft.cpp.o
+build knightfall: CXX_EXECUTABLE_LINKER__knightfall_Debug CMakeFiles/knightfall.dir/src/main.cpp.o CMakeFiles/knightfall.dir/src/core/board.cpp.o CMakeFiles/knightfall.dir/src/core/attacks.cpp.o CMakeFiles/knightfall.dir/src/core/position.cpp.o CMakeFiles/knightfall.dir/src/core/move.cpp.o CMakeFiles/knightfall.dir/src/core/movegen.cpp.o CMakeFiles/knightfall.dir/src/core/makemove.cpp.o CMakeFiles/knightfall.dir/src/core/fen.cpp.o CMakeFiles/knightfall.dir/src/core/perft.cpp.o CMakeFiles/knightfall.dir/src/core/zobrist.cpp.o CMakeFiles/knightfall.dir/src/core/draw.cpp.o CMakeFiles/knightfall.dir/src/core/game_state.cpp.o CMakeFiles/knightfall.dir/src/core/evaluation.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/knightfall.dir
@@ -272,6 +300,13 @@ build CMakeFiles/test_position.dir/src/core/position.cpp.o: CXX_COMPILER__test_p
   OBJECT_DIR = CMakeFiles/test_position.dir
   OBJECT_FILE_DIR = CMakeFiles/test_position.dir/src/core
 
+build CMakeFiles/test_position.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_position_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_position
+  DEP_FILE = CMakeFiles/test_position.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_position.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_position.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target test_position
@@ -280,7 +315,7 @@ build CMakeFiles/test_position.dir/src/core/position.cpp.o: CXX_COMPILER__test_p
 #############################################
 # Link the executable test_position
 
-build test_position: CXX_EXECUTABLE_LINKER__test_position_Debug CMakeFiles/test_position.dir/tests/test_position.cpp.o CMakeFiles/test_position.dir/src/core/board.cpp.o CMakeFiles/test_position.dir/src/core/position.cpp.o
+build test_position: CXX_EXECUTABLE_LINKER__test_position_Debug CMakeFiles/test_position.dir/tests/test_position.cpp.o CMakeFiles/test_position.dir/src/core/board.cpp.o CMakeFiles/test_position.dir/src/core/position.cpp.o CMakeFiles/test_position.dir/src/core/zobrist.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/test_position.dir
@@ -387,6 +422,13 @@ build CMakeFiles/test_movegen.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_mo
   OBJECT_DIR = CMakeFiles/test_movegen.dir
   OBJECT_FILE_DIR = CMakeFiles/test_movegen.dir/src/core
 
+build CMakeFiles/test_movegen.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_movegen_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_movegen
+  DEP_FILE = CMakeFiles/test_movegen.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_movegen.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_movegen.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target test_movegen
@@ -395,7 +437,7 @@ build CMakeFiles/test_movegen.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_mo
 #############################################
 # Link the executable test_movegen
 
-build test_movegen: CXX_EXECUTABLE_LINKER__test_movegen_Debug CMakeFiles/test_movegen.dir/tests/test_movegen.cpp.o CMakeFiles/test_movegen.dir/src/core/board.cpp.o CMakeFiles/test_movegen.dir/src/core/attacks.cpp.o CMakeFiles/test_movegen.dir/src/core/position.cpp.o CMakeFiles/test_movegen.dir/src/core/move.cpp.o CMakeFiles/test_movegen.dir/src/core/movegen.cpp.o CMakeFiles/test_movegen.dir/src/core/makemove.cpp.o
+build test_movegen: CXX_EXECUTABLE_LINKER__test_movegen_Debug CMakeFiles/test_movegen.dir/tests/test_movegen.cpp.o CMakeFiles/test_movegen.dir/src/core/board.cpp.o CMakeFiles/test_movegen.dir/src/core/attacks.cpp.o CMakeFiles/test_movegen.dir/src/core/position.cpp.o CMakeFiles/test_movegen.dir/src/core/move.cpp.o CMakeFiles/test_movegen.dir/src/core/movegen.cpp.o CMakeFiles/test_movegen.dir/src/core/makemove.cpp.o CMakeFiles/test_movegen.dir/src/core/zobrist.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/test_movegen.dir
@@ -448,6 +490,13 @@ build CMakeFiles/test_makemove.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_m
   OBJECT_DIR = CMakeFiles/test_makemove.dir
   OBJECT_FILE_DIR = CMakeFiles/test_makemove.dir/src/core
 
+build CMakeFiles/test_makemove.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_makemove_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_makemove
+  DEP_FILE = CMakeFiles/test_makemove.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_makemove.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_makemove.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target test_makemove
@@ -456,7 +505,7 @@ build CMakeFiles/test_makemove.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_m
 #############################################
 # Link the executable test_makemove
 
-build test_makemove: CXX_EXECUTABLE_LINKER__test_makemove_Debug CMakeFiles/test_makemove.dir/tests/test_makemove.cpp.o CMakeFiles/test_makemove.dir/src/core/board.cpp.o CMakeFiles/test_makemove.dir/src/core/position.cpp.o CMakeFiles/test_makemove.dir/src/core/move.cpp.o CMakeFiles/test_makemove.dir/src/core/makemove.cpp.o
+build test_makemove: CXX_EXECUTABLE_LINKER__test_makemove_Debug CMakeFiles/test_makemove.dir/tests/test_makemove.cpp.o CMakeFiles/test_makemove.dir/src/core/board.cpp.o CMakeFiles/test_makemove.dir/src/core/position.cpp.o CMakeFiles/test_makemove.dir/src/core/move.cpp.o CMakeFiles/test_makemove.dir/src/core/makemove.cpp.o CMakeFiles/test_makemove.dir/src/core/zobrist.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/test_makemove.dir
@@ -523,6 +572,13 @@ build CMakeFiles/test_legalmoves.dir/src/core/makemove.cpp.o: CXX_COMPILER__test
   OBJECT_DIR = CMakeFiles/test_legalmoves.dir
   OBJECT_FILE_DIR = CMakeFiles/test_legalmoves.dir/src/core
 
+build CMakeFiles/test_legalmoves.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_legalmoves_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_legalmoves
+  DEP_FILE = CMakeFiles/test_legalmoves.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_legalmoves.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_legalmoves.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target test_legalmoves
@@ -531,7 +587,7 @@ build CMakeFiles/test_legalmoves.dir/src/core/makemove.cpp.o: CXX_COMPILER__test
 #############################################
 # Link the executable test_legalmoves
 
-build test_legalmoves: CXX_EXECUTABLE_LINKER__test_legalmoves_Debug CMakeFiles/test_legalmoves.dir/tests/test_legalmoves.cpp.o CMakeFiles/test_legalmoves.dir/src/core/board.cpp.o CMakeFiles/test_legalmoves.dir/src/core/attacks.cpp.o CMakeFiles/test_legalmoves.dir/src/core/position.cpp.o CMakeFiles/test_legalmoves.dir/src/core/move.cpp.o CMakeFiles/test_legalmoves.dir/src/core/movegen.cpp.o CMakeFiles/test_legalmoves.dir/src/core/makemove.cpp.o
+build test_legalmoves: CXX_EXECUTABLE_LINKER__test_legalmoves_Debug CMakeFiles/test_legalmoves.dir/tests/test_legalmoves.cpp.o CMakeFiles/test_legalmoves.dir/src/core/board.cpp.o CMakeFiles/test_legalmoves.dir/src/core/attacks.cpp.o CMakeFiles/test_legalmoves.dir/src/core/position.cpp.o CMakeFiles/test_legalmoves.dir/src/core/move.cpp.o CMakeFiles/test_legalmoves.dir/src/core/movegen.cpp.o CMakeFiles/test_legalmoves.dir/src/core/makemove.cpp.o CMakeFiles/test_legalmoves.dir/src/core/zobrist.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/test_legalmoves.dir
@@ -577,6 +633,13 @@ build CMakeFiles/test_fen.dir/src/core/fen.cpp.o: CXX_COMPILER__test_fen_Debug /
   OBJECT_DIR = CMakeFiles/test_fen.dir
   OBJECT_FILE_DIR = CMakeFiles/test_fen.dir/src/core
 
+build CMakeFiles/test_fen.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_fen_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_fen
+  DEP_FILE = CMakeFiles/test_fen.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_fen.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_fen.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target test_fen
@@ -585,7 +648,7 @@ build CMakeFiles/test_fen.dir/src/core/fen.cpp.o: CXX_COMPILER__test_fen_Debug /
 #############################################
 # Link the executable test_fen
 
-build test_fen: CXX_EXECUTABLE_LINKER__test_fen_Debug CMakeFiles/test_fen.dir/tests/test_fen.cpp.o CMakeFiles/test_fen.dir/src/core/board.cpp.o CMakeFiles/test_fen.dir/src/core/position.cpp.o CMakeFiles/test_fen.dir/src/core/fen.cpp.o
+build test_fen: CXX_EXECUTABLE_LINKER__test_fen_Debug CMakeFiles/test_fen.dir/tests/test_fen.cpp.o CMakeFiles/test_fen.dir/src/core/board.cpp.o CMakeFiles/test_fen.dir/src/core/position.cpp.o CMakeFiles/test_fen.dir/src/core/fen.cpp.o CMakeFiles/test_fen.dir/src/core/zobrist.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/test_fen.dir
@@ -666,6 +729,13 @@ build CMakeFiles/test_perft.dir/src/core/perft.cpp.o: CXX_COMPILER__test_perft_D
   OBJECT_DIR = CMakeFiles/test_perft.dir
   OBJECT_FILE_DIR = CMakeFiles/test_perft.dir/src/core
 
+build CMakeFiles/test_perft.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_perft_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_perft
+  DEP_FILE = CMakeFiles/test_perft.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft.dir/src/core
+
 
 # =============================================================================
 # Link build statements for EXECUTABLE target test_perft
@@ -674,7 +744,7 @@ build CMakeFiles/test_perft.dir/src/core/perft.cpp.o: CXX_COMPILER__test_perft_D
 #############################################
 # Link the executable test_perft
 
-build test_perft: CXX_EXECUTABLE_LINKER__test_perft_Debug CMakeFiles/test_perft.dir/tests/test_perft.cpp.o CMakeFiles/test_perft.dir/src/core/board.cpp.o CMakeFiles/test_perft.dir/src/core/attacks.cpp.o CMakeFiles/test_perft.dir/src/core/position.cpp.o CMakeFiles/test_perft.dir/src/core/move.cpp.o CMakeFiles/test_perft.dir/src/core/movegen.cpp.o CMakeFiles/test_perft.dir/src/core/makemove.cpp.o CMakeFiles/test_perft.dir/src/core/fen.cpp.o CMakeFiles/test_perft.dir/src/core/perft.cpp.o
+build test_perft: CXX_EXECUTABLE_LINKER__test_perft_Debug CMakeFiles/test_perft.dir/tests/test_perft.cpp.o CMakeFiles/test_perft.dir/src/core/board.cpp.o CMakeFiles/test_perft.dir/src/core/attacks.cpp.o CMakeFiles/test_perft.dir/src/core/position.cpp.o CMakeFiles/test_perft.dir/src/core/move.cpp.o CMakeFiles/test_perft.dir/src/core/movegen.cpp.o CMakeFiles/test_perft.dir/src/core/makemove.cpp.o CMakeFiles/test_perft.dir/src/core/fen.cpp.o CMakeFiles/test_perft.dir/src/core/perft.cpp.o CMakeFiles/test_perft.dir/src/core/zobrist.cpp.o
   FLAGS = -g
   LINK_FLAGS = -fsanitize=address,undefined
   OBJECT_DIR = CMakeFiles/test_perft.dir
@@ -682,6 +752,533 @@ build test_perft: CXX_EXECUTABLE_LINKER__test_perft_Debug CMakeFiles/test_perft.
   PRE_LINK = :
   TARGET_FILE = test_perft
   TARGET_PDB = test_perft.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target test_zobrist
+
+
+#############################################
+# Order-only phony target for test_zobrist
+
+build cmake_object_order_depends_target_test_zobrist: phony || CMakeFiles/test_zobrist.dir
+
+build CMakeFiles/test_zobrist.dir/tests/test_zobrist.cpp.o: CXX_COMPILER__test_zobrist_Debug /home/jayanth-007/projects/Knightfall/tests/test_zobrist.cpp || cmake_object_order_depends_target_test_zobrist
+  DEP_FILE = CMakeFiles/test_zobrist.dir/tests/test_zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_zobrist.dir/tests
+
+build CMakeFiles/test_zobrist.dir/src/core/board.cpp.o: CXX_COMPILER__test_zobrist_Debug /home/jayanth-007/projects/Knightfall/src/core/board.cpp || cmake_object_order_depends_target_test_zobrist
+  DEP_FILE = CMakeFiles/test_zobrist.dir/src/core/board.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_zobrist.dir/src/core
+
+build CMakeFiles/test_zobrist.dir/src/core/position.cpp.o: CXX_COMPILER__test_zobrist_Debug /home/jayanth-007/projects/Knightfall/src/core/position.cpp || cmake_object_order_depends_target_test_zobrist
+  DEP_FILE = CMakeFiles/test_zobrist.dir/src/core/position.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_zobrist.dir/src/core
+
+build CMakeFiles/test_zobrist.dir/src/core/move.cpp.o: CXX_COMPILER__test_zobrist_Debug /home/jayanth-007/projects/Knightfall/src/core/move.cpp || cmake_object_order_depends_target_test_zobrist
+  DEP_FILE = CMakeFiles/test_zobrist.dir/src/core/move.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_zobrist.dir/src/core
+
+build CMakeFiles/test_zobrist.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_zobrist_Debug /home/jayanth-007/projects/Knightfall/src/core/makemove.cpp || cmake_object_order_depends_target_test_zobrist
+  DEP_FILE = CMakeFiles/test_zobrist.dir/src/core/makemove.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_zobrist.dir/src/core
+
+build CMakeFiles/test_zobrist.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_zobrist_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_zobrist
+  DEP_FILE = CMakeFiles/test_zobrist.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_zobrist.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_zobrist
+
+
+#############################################
+# Link the executable test_zobrist
+
+build test_zobrist: CXX_EXECUTABLE_LINKER__test_zobrist_Debug CMakeFiles/test_zobrist.dir/tests/test_zobrist.cpp.o CMakeFiles/test_zobrist.dir/src/core/board.cpp.o CMakeFiles/test_zobrist.dir/src/core/position.cpp.o CMakeFiles/test_zobrist.dir/src/core/move.cpp.o CMakeFiles/test_zobrist.dir/src/core/makemove.cpp.o CMakeFiles/test_zobrist.dir/src/core/zobrist.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_zobrist.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_zobrist
+  TARGET_PDB = test_zobrist.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target test_draw
+
+
+#############################################
+# Order-only phony target for test_draw
+
+build cmake_object_order_depends_target_test_draw: phony || CMakeFiles/test_draw.dir
+
+build CMakeFiles/test_draw.dir/tests/test_draw.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/tests/test_draw.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/tests/test_draw.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/tests
+
+build CMakeFiles/test_draw.dir/src/core/board.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/board.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/board.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/attacks.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/position.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/position.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/position.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/move.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/move.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/move.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/movegen.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/movegen.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/movegen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/makemove.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/makemove.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/fen.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/fen.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/fen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+build CMakeFiles/test_draw.dir/src/core/draw.cpp.o: CXX_COMPILER__test_draw_Debug /home/jayanth-007/projects/Knightfall/src/core/draw.cpp || cmake_object_order_depends_target_test_draw
+  DEP_FILE = CMakeFiles/test_draw.dir/src/core/draw.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_draw.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_draw
+
+
+#############################################
+# Link the executable test_draw
+
+build test_draw: CXX_EXECUTABLE_LINKER__test_draw_Debug CMakeFiles/test_draw.dir/tests/test_draw.cpp.o CMakeFiles/test_draw.dir/src/core/board.cpp.o CMakeFiles/test_draw.dir/src/core/attacks.cpp.o CMakeFiles/test_draw.dir/src/core/position.cpp.o CMakeFiles/test_draw.dir/src/core/move.cpp.o CMakeFiles/test_draw.dir/src/core/movegen.cpp.o CMakeFiles/test_draw.dir/src/core/makemove.cpp.o CMakeFiles/test_draw.dir/src/core/fen.cpp.o CMakeFiles/test_draw.dir/src/core/zobrist.cpp.o CMakeFiles/test_draw.dir/src/core/draw.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_draw.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_draw
+  TARGET_PDB = test_draw.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target test_game_state
+
+
+#############################################
+# Order-only phony target for test_game_state
+
+build cmake_object_order_depends_target_test_game_state: phony || CMakeFiles/test_game_state.dir
+
+build CMakeFiles/test_game_state.dir/tests/test_game_state.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/tests/test_game_state.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/tests/test_game_state.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/tests
+
+build CMakeFiles/test_game_state.dir/src/core/board.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/board.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/board.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/attacks.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/position.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/position.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/position.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/move.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/move.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/move.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/movegen.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/movegen.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/movegen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/makemove.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/makemove.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/fen.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/fen.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/fen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/draw.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/draw.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/draw.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+build CMakeFiles/test_game_state.dir/src/core/game_state.cpp.o: CXX_COMPILER__test_game_state_Debug /home/jayanth-007/projects/Knightfall/src/core/game_state.cpp || cmake_object_order_depends_target_test_game_state
+  DEP_FILE = CMakeFiles/test_game_state.dir/src/core/game_state.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_game_state.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_game_state
+
+
+#############################################
+# Link the executable test_game_state
+
+build test_game_state: CXX_EXECUTABLE_LINKER__test_game_state_Debug CMakeFiles/test_game_state.dir/tests/test_game_state.cpp.o CMakeFiles/test_game_state.dir/src/core/board.cpp.o CMakeFiles/test_game_state.dir/src/core/attacks.cpp.o CMakeFiles/test_game_state.dir/src/core/position.cpp.o CMakeFiles/test_game_state.dir/src/core/move.cpp.o CMakeFiles/test_game_state.dir/src/core/movegen.cpp.o CMakeFiles/test_game_state.dir/src/core/makemove.cpp.o CMakeFiles/test_game_state.dir/src/core/fen.cpp.o CMakeFiles/test_game_state.dir/src/core/zobrist.cpp.o CMakeFiles/test_game_state.dir/src/core/draw.cpp.o CMakeFiles/test_game_state.dir/src/core/game_state.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_game_state.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_game_state
+  TARGET_PDB = test_game_state.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target test_evaluation
+
+
+#############################################
+# Order-only phony target for test_evaluation
+
+build cmake_object_order_depends_target_test_evaluation: phony || CMakeFiles/test_evaluation.dir
+
+build CMakeFiles/test_evaluation.dir/tests/test_evaluation.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/tests/test_evaluation.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/tests/test_evaluation.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/tests
+
+build CMakeFiles/test_evaluation.dir/src/core/board.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/src/core/board.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/src/core/board.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/src/core
+
+build CMakeFiles/test_evaluation.dir/src/core/position.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/src/core/position.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/src/core/position.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/src/core
+
+build CMakeFiles/test_evaluation.dir/src/core/fen.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/src/core/fen.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/src/core/fen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/src/core
+
+build CMakeFiles/test_evaluation.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/src/core
+
+build CMakeFiles/test_evaluation.dir/src/core/evaluation.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/src/core/evaluation.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/src/core/evaluation.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/src/core
+
+build CMakeFiles/test_evaluation.dir/src/core/attacks.cpp.o: CXX_COMPILER__test_evaluation_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_test_evaluation
+  DEP_FILE = CMakeFiles/test_evaluation.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_evaluation.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_evaluation
+
+
+#############################################
+# Link the executable test_evaluation
+
+build test_evaluation: CXX_EXECUTABLE_LINKER__test_evaluation_Debug CMakeFiles/test_evaluation.dir/tests/test_evaluation.cpp.o CMakeFiles/test_evaluation.dir/src/core/board.cpp.o CMakeFiles/test_evaluation.dir/src/core/position.cpp.o CMakeFiles/test_evaluation.dir/src/core/fen.cpp.o CMakeFiles/test_evaluation.dir/src/core/zobrist.cpp.o CMakeFiles/test_evaluation.dir/src/core/evaluation.cpp.o CMakeFiles/test_evaluation.dir/src/core/attacks.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_evaluation.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_evaluation
+  TARGET_PDB = test_evaluation.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target test_perft_divide
+
+
+#############################################
+# Order-only phony target for test_perft_divide
+
+build cmake_object_order_depends_target_test_perft_divide: phony || CMakeFiles/test_perft_divide.dir
+
+build CMakeFiles/test_perft_divide.dir/tests/test_perft_divide.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/tests/test_perft_divide.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/tests/test_perft_divide.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/tests
+
+build CMakeFiles/test_perft_divide.dir/src/core/board.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/board.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/board.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/attacks.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/position.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/position.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/position.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/move.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/move.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/move.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/movegen.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/movegen.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/movegen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/makemove.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/makemove.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/fen.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/fen.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/fen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/perft.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/perft.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/perft.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+build CMakeFiles/test_perft_divide.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_perft_divide_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_perft_divide
+  DEP_FILE = CMakeFiles/test_perft_divide.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_perft_divide.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_perft_divide
+
+
+#############################################
+# Link the executable test_perft_divide
+
+build test_perft_divide: CXX_EXECUTABLE_LINKER__test_perft_divide_Debug CMakeFiles/test_perft_divide.dir/tests/test_perft_divide.cpp.o CMakeFiles/test_perft_divide.dir/src/core/board.cpp.o CMakeFiles/test_perft_divide.dir/src/core/attacks.cpp.o CMakeFiles/test_perft_divide.dir/src/core/position.cpp.o CMakeFiles/test_perft_divide.dir/src/core/move.cpp.o CMakeFiles/test_perft_divide.dir/src/core/movegen.cpp.o CMakeFiles/test_perft_divide.dir/src/core/makemove.cpp.o CMakeFiles/test_perft_divide.dir/src/core/fen.cpp.o CMakeFiles/test_perft_divide.dir/src/core/perft.cpp.o CMakeFiles/test_perft_divide.dir/src/core/zobrist.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_perft_divide.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_perft_divide
+  TARGET_PDB = test_perft_divide.dbg
+
+# =============================================================================
+# Object build statements for EXECUTABLE target test_make_unmake_integrity
+
+
+#############################################
+# Order-only phony target for test_make_unmake_integrity
+
+build cmake_object_order_depends_target_test_make_unmake_integrity: phony || CMakeFiles/test_make_unmake_integrity.dir
+
+build CMakeFiles/test_make_unmake_integrity.dir/tests/test_make_unmake_integrity.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/tests/test_make_unmake_integrity.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/tests/test_make_unmake_integrity.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/tests
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/board.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/board.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/board.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/attacks.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/attacks.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/attacks.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/position.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/position.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/position.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/move.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/move.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/move.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/movegen.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/movegen.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/movegen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/makemove.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/makemove.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/makemove.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/fen.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/fen.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/fen.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+build CMakeFiles/test_make_unmake_integrity.dir/src/core/zobrist.cpp.o: CXX_COMPILER__test_make_unmake_integrity_Debug /home/jayanth-007/projects/Knightfall/src/core/zobrist.cpp || cmake_object_order_depends_target_test_make_unmake_integrity
+  DEP_FILE = CMakeFiles/test_make_unmake_integrity.dir/src/core/zobrist.cpp.o.d
+  FLAGS = -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20
+  INCLUDES = -I/home/jayanth-007/projects/Knightfall/src
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  OBJECT_FILE_DIR = CMakeFiles/test_make_unmake_integrity.dir/src/core
+
+
+# =============================================================================
+# Link build statements for EXECUTABLE target test_make_unmake_integrity
+
+
+#############################################
+# Link the executable test_make_unmake_integrity
+
+build test_make_unmake_integrity: CXX_EXECUTABLE_LINKER__test_make_unmake_integrity_Debug CMakeFiles/test_make_unmake_integrity.dir/tests/test_make_unmake_integrity.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/board.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/attacks.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/position.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/move.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/movegen.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/makemove.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/fen.cpp.o CMakeFiles/test_make_unmake_integrity.dir/src/core/zobrist.cpp.o
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined
+  OBJECT_DIR = CMakeFiles/test_make_unmake_integrity.dir
+  POST_BUILD = :
+  PRE_LINK = :
+  TARGET_FILE = test_make_unmake_integrity
+  TARGET_PDB = test_make_unmake_integrity.dbg
 
 
 #############################################
@@ -729,7 +1326,7 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 #############################################
 # Folder: /home/jayanth-007/projects/Knightfall/build
 
-build all: phony knightfall test_bitboard test_board test_attacks test_position test_move test_movegen test_makemove test_legalmoves test_fen test_perft
+build all: phony knightfall test_bitboard test_board test_attacks test_position test_move test_movegen test_makemove test_legalmoves test_fen test_perft test_zobrist test_draw test_game_state test_evaluation test_perft_divide test_make_unmake_integrity
 
 # =============================================================================
 # Built-in targets

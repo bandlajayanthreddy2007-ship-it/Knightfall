@@ -1,26 +1,26 @@
-Start testing: Dec 21 21:35 IST
+Start testing: Dec 22 20:34 IST
 ----------------------------------------------------------
-1/10 Testing: BitboardTests
-1/10 Test: BitboardTests
+1/15 Testing: BitboardTests
+1/15 Test: BitboardTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_bitboard"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"BitboardTests" start time: Dec 21 21:35 IST
+"BitboardTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All bitboard tests passed!
 <end of output>
-Test time =   0.02 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"BitboardTests" end time: Dec 21 21:35 IST
+"BitboardTests" end time: Dec 22 20:34 IST
 "BitboardTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-2/10 Testing: BoardTests
-2/10 Test: BoardTests
+2/15 Testing: BoardTests
+2/15 Test: BoardTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_board"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"BoardTests" start time: Dec 21 21:35 IST
+"BoardTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 
@@ -37,15 +37,15 @@ All board tests passed!
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"BoardTests" end time: Dec 21 21:35 IST
+"BoardTests" end time: Dec 22 20:34 IST
 "BoardTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-3/10 Testing: AttackTests
-3/10 Test: AttackTests
+3/15 Testing: AttackTests
+3/15 Test: AttackTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_attacks"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"AttackTests" start time: Dec 21 21:35 IST
+"AttackTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All Knightfall attack tests passed!
@@ -53,31 +53,35 @@ All Knightfall attack tests passed!
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"AttackTests" end time: Dec 21 21:35 IST
+"AttackTests" end time: Dec 22 20:34 IST
 "AttackTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-4/10 Testing: PositionTests
-4/10 Test: PositionTests
+4/15 Testing: PositionTests
+4/15 Test: PositionTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_position"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"PositionTests" start time: Dec 21 21:35 IST
+"PositionTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
+
+Knightfall Position Tests
+
+
 All Knightfall position tests passed!
 <end of output>
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"PositionTests" end time: Dec 21 21:35 IST
+"PositionTests" end time: Dec 22 20:34 IST
 "PositionTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-5/10 Testing: MoveTests
-5/10 Test: MoveTests
+5/15 Testing: MoveTests
+5/15 Test: MoveTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_move"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"MoveTests" start time: Dec 21 21:35 IST
+"MoveTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All Knightfall move tests passed!
@@ -85,31 +89,31 @@ All Knightfall move tests passed!
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"MoveTests" end time: Dec 21 21:35 IST
+"MoveTests" end time: Dec 22 20:34 IST
 "MoveTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-6/10 Testing: MoveGenerationTests
-6/10 Test: MoveGenerationTests
+6/15 Testing: MoveGenerationTests
+6/15 Test: MoveGenerationTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_movegen"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"MoveGenerationTests" start time: Dec 21 21:35 IST
+"MoveGenerationTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All Knightfall move-generation tests passed!
 <end of output>
-Test time =   0.01 sec
+Test time =   0.02 sec
 ----------------------------------------------------------
 Test Passed.
-"MoveGenerationTests" end time: Dec 21 21:35 IST
+"MoveGenerationTests" end time: Dec 22 20:34 IST
 "MoveGenerationTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-7/10 Testing: MakeUnmakeMoveTests
-7/10 Test: MakeUnmakeMoveTests
+7/15 Testing: MakeUnmakeMoveTests
+7/15 Test: MakeUnmakeMoveTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_makemove"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"MakeUnmakeMoveTests" start time: Dec 21 21:35 IST
+"MakeUnmakeMoveTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All make/unmake move tests passed!
@@ -117,31 +121,31 @@ All make/unmake move tests passed!
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"MakeUnmakeMoveTests" end time: Dec 21 21:35 IST
+"MakeUnmakeMoveTests" end time: Dec 22 20:34 IST
 "MakeUnmakeMoveTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-8/10 Testing: LegalMoveTests
-8/10 Test: LegalMoveTests
+8/15 Testing: LegalMoveTests
+8/15 Test: LegalMoveTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_legalmoves"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"LegalMoveTests" start time: Dec 21 21:35 IST
+"LegalMoveTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All legal move tests passed!
 <end of output>
-Test time =   0.01 sec
+Test time =   0.02 sec
 ----------------------------------------------------------
 Test Passed.
-"LegalMoveTests" end time: Dec 21 21:35 IST
+"LegalMoveTests" end time: Dec 22 20:34 IST
 "LegalMoveTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-9/10 Testing: FENTests
-9/10 Test: FENTests
+9/15 Testing: FENTests
+9/15 Test: FENTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_fen"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"FENTests" start time: Dec 21 21:35 IST
+"FENTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
 All FEN tests passed!
@@ -149,32 +153,305 @@ All FEN tests passed!
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"FENTests" end time: Dec 21 21:35 IST
+"FENTests" end time: Dec 22 20:34 IST
 "FENTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-10/10 Testing: PerftTests
-10/10 Test: PerftTests
+10/15 Testing: PerftTests
+10/15 Test: PerftTests
 Command: "/home/jayanth-007/projects/Knightfall/build/test_perft"
 Directory: /home/jayanth-007/projects/Knightfall/build
-"PerftTests" start time: Dec 21 21:35 IST
+"PerftTests" start time: Dec 22 20:34 IST
 Output:
 ----------------------------------------------------------
-Starting Position Perft: PASSED
 
-========== KIWIPETE PERFT ==========
-Depth 1: 48 (Expected: 48)
-Depth 2: 2039 (Expected: 2039)
-Depth 3: 97862 (Expected: 97862)
-Kiwipete Perft: PASSED
+===== STARTING POSITION: DEPTH 2 =====
+b1a3: 20
+b1c3: 20
+g1f3: 20
+g1h3: 20
+a2a3: 20
+a2a4: 20
+b2b3: 20
+b2b4: 20
+c2c3: 20
+c2c4: 20
+d2d3: 20
+d2d4: 20
+e2e3: 20
+e2e4: 20
+f2f3: 20
+f2f4: 20
+g2g3: 20
+g2g4: 20
+h2h3: 20
+h2h4: 20
+Total nodes: 400
 
-All Perft tests passed!
+===== STARTING POSITION: DEPTH 3 =====
+b1a3: 400
+b1c3: 440
+g1f3: 440
+g1h3: 400
+a2a3: 380
+a2a4: 420
+b2b3: 420
+b2b4: 421
+c2c3: 420
+c2c4: 441
+d2d3: 539
+d2d4: 560
+e2e3: 599
+e2e4: 600
+f2f3: 380
+f2f4: 401
+g2g3: 420
+g2g4: 421
+h2h3: 380
+h2h4: 420
+Total nodes: 8902
+
+===== KIWIPETE: DEPTH 2 =====
+a1b1: 43
+a1c1: 43
+a1d1: 43
+e1d1: 43
+e1f1: 43
+e1g1: 43
+e1c1: 43
+h1f1: 43
+h1g1: 43
+a2a3: 44
+a2a4: 44
+b2b3: 42
+d2c1: 43
+d2e3: 43
+d2f4: 43
+d2g5: 42
+d2h6: 41
+e2d1: 44
+e2f1: 44
+e2d3: 42
+e2c4: 41
+e2b5: 39
+e2a6: 36
+g2g3: 42
+g2g4: 42
+g2h3: 43
+c3b1: 42
+c3d1: 42
+c3a4: 42
+c3b5: 39
+f3d3: 42
+f3e3: 43
+f3g3: 43
+f3h3: 43
+f3f4: 43
+f3g4: 43
+f3f5: 45
+f3h5: 43
+f3f6: 39
+d5d6: 41
+d5e6: 46
+e5d3: 43
+e5c4: 42
+e5g4: 44
+e5c6: 41
+e5g6: 42
+e5d7: 45
+e5f7: 44
+Total nodes: 2039
 <end of output>
-Test time =   1.77 sec
+Test time =   0.08 sec
 ----------------------------------------------------------
 Test Passed.
-"PerftTests" end time: Dec 21 21:35 IST
-"PerftTests" time elapsed: 00:00:01
+"PerftTests" end time: Dec 22 20:34 IST
+"PerftTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 21 21:35 IST
+11/15 Testing: ZobristTests
+11/15 Test: ZobristTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_zobrist"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"ZobristTests" start time: Dec 22 20:34 IST
+Output:
+----------------------------------------------------------
+
+Knightfall Zobrist Tests
+
+[PASS] Deterministic hashing
+[PASS] Piece-square hashing
+[PASS] Side-to-move hashing
+[PASS] Castling-right hashing
+[PASS] En-passant hashing
+[PASS] En-passant file representation
+[PASS] Different castling configurations
+[PASS] Incremental quiet move
+[PASS] Incremental capture
+[PASS] Incremental double pawn push
+[PASS] Incremental en passant
+[PASS] Incremental promotion
+[PASS] Incremental promotion capture
+[PASS] Incremental castling
+[PASS] Simultaneous en-passant and castling updates
+
+All Knightfall Zobrist tests passed!
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"ZobristTests" end time: Dec 22 20:34 IST
+"ZobristTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/15 Testing: DrawTests
+12/15 Test: DrawTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_draw"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"DrawTests" start time: Dec 22 20:34 IST
+Output:
+----------------------------------------------------------
+
+Knightfall Draw Tests
+
+[PASS] Push and size
+[PASS] Two occurrences are not threefold repetition
+[PASS] Threefold repetition detection
+[PASS] Different positions are distinguished
+[PASS] Pop restores previous history state
+[PASS] Clear history
+[PASS] Repetition using actual chess moves
+[PASS] Fifty-move rule
+[PASS] Seventy-five-move rule
+[PASS] Stalemate detection
+[PASS] Checkmate is not classified as stalemate
+[PASS] Insufficient material detection
+
+All draw tests passed!
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"DrawTests" end time: Dec 22 20:34 IST
+"DrawTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/15 Testing: GameStateTests
+13/15 Test: GameStateTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_game_state"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"GameStateTests" start time: Dec 22 20:34 IST
+Output:
+----------------------------------------------------------
+
+Knightfall Game State Tests
+
+[PASS] Starting position is ongoing
+[PASS] Check with legal moves
+[PASS] Checkmate detection
+[PASS] Stalemate detection
+[PASS] Seventy-five-move automatic draw
+[PASS] Insufficient-material draw
+[PASS] Threefold repetition claim
+[PASS] Fifty-move rule claim
+[PASS] Checkmate takes precedence over 75-move rule
+
+All game-state tests passed!
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"GameStateTests" end time: Dec 22 20:34 IST
+"GameStateTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/15 Testing: EvaluationTests
+14/15 Test: EvaluationTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_evaluation"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"EvaluationTests" start time: Dec 22 20:34 IST
+Output:
+----------------------------------------------------------
+[PASS] Starting position FEN parses
+[PASS] Starting position has equal material
+[PASS] Starting position evaluation is symmetric
+[PASS] White extra pawn FEN parses
+[PASS] White extra pawn is worth 100 centipawns
+[PASS] Black extra pawn FEN parses
+[PASS] Black extra pawn is worth -100 centipawns
+[PASS] Doubled pawn FEN parses
+[PASS] Non-doubled pawn FEN parses
+[PASS] Doubled pawns are penalised
+[PASS] Isolated pawns FEN parses
+[PASS] Connected pawns FEN parses
+[PASS] Isolated pawns are penalised relative to connected pawns
+[PASS] Advanced passed pawn FEN parses
+[PASS] Less advanced passed pawn FEN parses
+[PASS] More advanced passed pawn receives a larger bonus
+[PASS] Mirrored black passed pawn FEN parses
+
+Passed-pawn symmetry diagnostics:
+White advanced pawn score: 170
+Black mirrored pawn score: -170
+Expected black score: -170
+[PASS] Passed pawn evaluation is colour-symmetric
+[PASS] Central knight FEN parses
+[PASS] Edge knight FEN parses
+[PASS] Centralised knight scores higher than edge knight
+[PASS] White bishop pair FEN parses
+[PASS] Mirrored black bishop pair FEN parses
+[PASS] Mirrored bishop pairs have opposite evaluations
+[PASS] White rook open-file FEN parses
+[PASS] White rook semi-open-file FEN parses
+[PASS] Rook on open file scores higher than on semi-open file
+[PASS] Mirrored black rook FEN parses
+[PASS] Mirrored rook positions have opposite evaluations
+[PASS] Open central knight FEN parses
+[PASS] Restricted knight FEN parses
+[PASS] Knight with more available destination squares scores higher
+[PASS] Protected knight outpost FEN parses
+[PASS] Mirrored black knight outpost FEN parses
+[PASS] Mirrored knight outposts have opposite evaluations
+[PASS] White king with pawn shield FEN parses
+[PASS] White king without immediate pawn shield FEN parses
+[PASS] Pawn shield improves king safety evaluation
+[PASS] King on g1 FEN parses
+[PASS] King on e1 FEN parses
+[PASS] King on castled-side square receives placement bonus
+[PASS] Enemy knight near king FEN parses
+[PASS] Enemy knight away from king FEN parses
+[PASS] Enemy knight pressure reduces king safety evaluation
+[PASS] Mirrored black pawn shield FEN parses
+[PASS] King safety evaluation is colour-symmetric
+
+All evaluation tests passed!
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"EvaluationTests" end time: Dec 22 20:34 IST
+"EvaluationTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/15 Testing: MakeUnmakeIntegrityTests
+15/15 Test: MakeUnmakeIntegrityTests
+Command: "/home/jayanth-007/projects/Knightfall/build/test_make_unmake_integrity"
+Directory: /home/jayanth-007/projects/Knightfall/build
+"MakeUnmakeIntegrityTests" start time: Dec 22 20:34 IST
+Output:
+----------------------------------------------------------
+Starting Position: PASSED
+Depth 3 nodes: 8902
+Kiwipete: PASSED
+Depth 2 nodes: 2039
+
+All recursive make/unmake integrity tests passed!
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MakeUnmakeIntegrityTests" end time: Dec 22 20:34 IST
+"MakeUnmakeIntegrityTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 22 20:34 IST
