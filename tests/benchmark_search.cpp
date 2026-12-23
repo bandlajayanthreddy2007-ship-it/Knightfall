@@ -1,22 +1,36 @@
 
 #include "core/search.hpp"
 
+#include "core/fen.hpp"
 #include "core/position.hpp"
 #include "core/zobrist.hpp"
 
 #include <chrono>
-#include <cstdint>
 #include <iomanip>
 #include <iostream>
+#include <string>
+#include <vector>
 
 using namespace knightfall;
 
-int main() {
-    std::cout << "\n========== KNIGHTFALL SEARCH BENCHMARK ==========\n\n";
+struct BenchmarkPosition {
+    std::string name;
+    std::string fen;
+};
+
+void runBenchmark(const BenchmarkPosition& test) {
+    std::cout << "\n============================================\n";
+    std::cout << "Position: " << test.name << '\n';
+    std::cout << "============================================\n";
 
     for (int depth = 2; depth <= 4; ++depth) {
         Position position;
-        position.setStartingPosition();
+
+        if (!parseFEN(test.fen, position)) {
+            std::cerr << "Failed to parse FEN: "
+                      << test.name << '\n';
+            continue;
+        }
 
         RepetitionHistory history;
         history.push(position.zobristHash);
@@ -28,7 +42,7 @@ int main() {
 
         const auto end = std::chrono::steady_clock::now();
 
-        const auto elapsed =
+        const double elapsed =
             std::chrono::duration<double, std::milli>(
                 end - start
             ).count();
@@ -38,7 +52,8 @@ int main() {
                 / (elapsed / 1000.0)
             : 0.0;
 
-        std::cout << "Depth:       " << depth << '\n';
+        std::cout << "\nDepth:       " << depth << '\n';
+
         std::cout << "Best move:   ";
 
         if (result.bestMove.has_value()) {
@@ -61,11 +76,33 @@ int main() {
         std::cout << "NPS:         "
                   << std::fixed << std::setprecision(0)
                   << nps << '\n';
+    }
+}
 
-        std::cout << "----------------------------------------------\n";
+int main() {
+    const std::vector<BenchmarkPosition> positions = {
+        {
+            "Starting Position",
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        },
+        {
+            "Capture Position",
+            "4k3/8/8/3q4/4P3/8/8/4K2R w - - 0 1"
+        },
+        {
+            "Promotion Position",
+            "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"
+        }
+    };
+
+    std::cout << "\n========== KNIGHTFALL TACTICAL BENCHMARK ==========\n";
+
+    for (const BenchmarkPosition& position : positions) {
+        runBenchmark(position);
     }
 
     std::cout << "\nBenchmark completed.\n";
 
     return 0;
 }
+
