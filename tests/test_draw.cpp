@@ -21,11 +21,13 @@ using namespace knightfall;
         }                                                     \
     } while (false)
 
+
 // ============================================================
-// Test 1: Push and Size
+// TEST 1: PUSH AND SIZE
 // ============================================================
 
 void testPushAndSize() {
+
     RepetitionHistory history;
 
     CHECK(history.size() == 0);
@@ -38,11 +40,13 @@ void testPushAndSize() {
     std::cout << "[PASS] Push and size\n";
 }
 
+
 // ============================================================
-// Test 2: Two Occurrences
+// TEST 2: TWO OCCURRENCES
 // ============================================================
 
 void testTwoOccurrences() {
+
     RepetitionHistory history;
 
     history.push(100);
@@ -55,11 +59,13 @@ void testTwoOccurrences() {
     std::cout << "[PASS] Two occurrences are not threefold repetition\n";
 }
 
+
 // ============================================================
-// Test 3: Threefold Repetition
+// TEST 3: THREEFOLD REPETITION
 // ============================================================
 
 void testThreefoldRepetition() {
+
     RepetitionHistory history;
 
     history.push(100);
@@ -74,11 +80,13 @@ void testThreefoldRepetition() {
     std::cout << "[PASS] Threefold repetition detection\n";
 }
 
+
 // ============================================================
-// Test 4: Different Hashes
+// TEST 4: DIFFERENT HASHES
 // ============================================================
 
 void testDifferentHashes() {
+
     RepetitionHistory history;
 
     history.push(100);
@@ -91,11 +99,13 @@ void testDifferentHashes() {
     std::cout << "[PASS] Different positions are distinguished\n";
 }
 
+
 // ============================================================
-// Test 5: Pop
+// TEST 5: POP
 // ============================================================
 
 void testPop() {
+
     RepetitionHistory history;
 
     history.push(100);
@@ -120,11 +130,13 @@ void testPop() {
     std::cout << "[PASS] Pop restores previous history state\n";
 }
 
+
 // ============================================================
-// Test 6: Clear
+// TEST 6: CLEAR
 // ============================================================
 
 void testClear() {
+
     RepetitionHistory history;
 
     history.push(100);
@@ -140,8 +152,9 @@ void testClear() {
     std::cout << "[PASS] Clear history\n";
 }
 
+
 // ============================================================
-// Helper: Make a move and record resulting hash
+// HELPER: MAKE MOVE AND RECORD RESULTING HASH
 // ============================================================
 
 void playMove(
@@ -149,56 +162,206 @@ void playMove(
     RepetitionHistory& history,
     const Move& move
 ) {
+
     UndoInfo undo;
 
     makeMove(position, move, undo);
-    history.push(position.zobristHash);
 
-    CHECK(position.zobristHash == computeZobristHash(position));
+    // Determine whether this move is irreversible
+    // for repetition purposes.
+    const bool irreversible =
+        typeOf(undo.movedPiece) == PieceType::PAWN ||
+        isValidPiece(undo.capturedPiece) ||
+        undo.previousCastlingRights != position.castlingRights;
+
+    history.push(
+        position.zobristHash,
+        irreversible
+    );
+
+    CHECK(
+        position.zobristHash ==
+        computeZobristHash(position)
+    );
 }
 
+
 // ============================================================
-// Test 7: Repetition Using Actual Chess Moves
+// TEST 7: REPETITION USING ACTUAL CHESS MOVES
 // ============================================================
 
 void testRealMoveRepetition() {
+
     Position position;
     position.setStartingPosition();
 
     RepetitionHistory history;
+
+    // Register the initial position.
     history.push(position.zobristHash);
 
     for (int cycle = 0; cycle < 2; ++cycle) {
 
-        playMove(position, history,
-            Move{Square::G1, Square::F3,
-                 PieceType::QUEEN, MoveFlag::QUIET});
+        playMove(
+            position,
+            history,
+            Move{
+                Square::G1, Square::F3,
+                PieceType::QUEEN, MoveFlag::QUIET
+            }
+        );
 
-        playMove(position, history,
-            Move{Square::G8, Square::F6,
-                 PieceType::QUEEN, MoveFlag::QUIET});
+        playMove(
+            position,
+            history,
+            Move{
+                Square::G8, Square::F6,
+                PieceType::QUEEN, MoveFlag::QUIET
+            }
+        );
 
-        playMove(position, history,
-            Move{Square::F3, Square::G1,
-                 PieceType::QUEEN, MoveFlag::QUIET});
+        playMove(
+            position,
+            history,
+            Move{
+                Square::F3, Square::G1,
+                PieceType::QUEEN, MoveFlag::QUIET
+            }
+        );
 
-        playMove(position, history,
-            Move{Square::F6, Square::G8,
-                 PieceType::QUEEN, MoveFlag::QUIET});
+        playMove(
+            position,
+            history,
+            Move{
+                Square::F6, Square::G8,
+                PieceType::QUEEN, MoveFlag::QUIET
+            }
+        );
     }
 
-    CHECK(position.zobristHash == computeZobristHash(position));
+    CHECK(
+        position.zobristHash ==
+        computeZobristHash(position)
+    );
+
     CHECK(history.currentPositionOccurrences() == 3);
     CHECK(history.isThreefoldRepetition());
 
     std::cout << "[PASS] Repetition using actual chess moves\n";
 }
 
+
 // ============================================================
-// Test 8: Fifty-Move Rule
+// TEST 8: IRREVERSIBLE BOUNDARY
+// ============================================================
+
+void testIrreversibleBoundary() {
+
+    RepetitionHistory history;
+
+    history.push(100);
+    history.push(200);
+    history.push(100);
+
+    CHECK(history.currentPositionOccurrences() == 2);
+
+    // An irreversible move starts a new segment.
+    history.push(300, true);
+
+    CHECK(history.currentPositionOccurrences() == 1);
+
+    // Previous occurrences of 100 cannot count.
+    history.push(100);
+
+    CHECK(history.currentPositionOccurrences() == 1);
+    CHECK(!history.isThreefoldRepetition());
+
+    history.push(200);
+    history.push(100);
+
+    CHECK(history.currentPositionOccurrences() == 2);
+    CHECK(!history.isThreefoldRepetition());
+
+    std::cout << "[PASS] Irreversible repetition boundary\n";
+}
+
+
+// ============================================================
+// TEST 9: POP RESTORES IRREVERSIBLE BOUNDARY
+// ============================================================
+
+void testPopRestoresIrreversibleBoundary() {
+
+    RepetitionHistory history;
+
+    history.push(100);
+    history.push(200);
+    history.push(100);
+
+    CHECK(history.currentPositionOccurrences() == 2);
+
+    history.push(300, true);
+
+    CHECK(history.currentPositionOccurrences() == 1);
+
+    history.push(100);
+
+    CHECK(history.currentPositionOccurrences() == 1);
+
+    // Undo the reversible move.
+    history.pop();
+
+    CHECK(history.currentPositionOccurrences() == 1);
+
+    // Undo the irreversible move.
+    history.pop();
+
+    // Previous reversible segment must be restored.
+    CHECK(history.currentPositionOccurrences() == 2);
+    CHECK(!history.isThreefoldRepetition());
+
+    std::cout << "[PASS] Pop restores irreversible boundary\n";
+}
+
+
+// ============================================================
+// TEST 10: MULTIPLE IRREVERSIBLE BOUNDARIES
+// ============================================================
+
+void testMultipleIrreversibleBoundaries() {
+
+    RepetitionHistory history;
+
+    history.push(100);
+    history.push(100);
+
+    CHECK(history.currentPositionOccurrences() == 2);
+
+    history.push(200, true);
+    history.push(200);
+
+    CHECK(history.currentPositionOccurrences() == 2);
+
+    history.push(300, true);
+
+    CHECK(history.currentPositionOccurrences() == 1);
+
+    history.push(300);
+
+    CHECK(history.currentPositionOccurrences() == 2);
+
+    CHECK(!history.isThreefoldRepetition());
+
+    std::cout << "[PASS] Multiple irreversible boundaries\n";
+}
+
+
+// ============================================================
+// TEST 11: FIFTY-MOVE RULE
 // ============================================================
 
 void testFiftyMoveRule() {
+
     Position position;
     position.setStartingPosition();
 
@@ -214,11 +377,13 @@ void testFiftyMoveRule() {
     std::cout << "[PASS] Fifty-move rule\n";
 }
 
+
 // ============================================================
-// Test 9: Seventy-Five-Move Rule
+// TEST 12: SEVENTY-FIVE-MOVE RULE
 // ============================================================
 
 void testSeventyFiveMoveRule() {
+
     Position position;
     position.setStartingPosition();
 
@@ -234,11 +399,13 @@ void testSeventyFiveMoveRule() {
     std::cout << "[PASS] Seventy-five-move rule\n";
 }
 
+
 // ============================================================
-// Test 10: Stalemate
+// TEST 13: STALEMATE
 // ============================================================
 
 void testStalemate() {
+
     Position position;
 
     CHECK(parseFEN(
@@ -251,11 +418,13 @@ void testStalemate() {
     std::cout << "[PASS] Stalemate detection\n";
 }
 
+
 // ============================================================
-// Test 11: Checkmate Is Not Stalemate
+// TEST 14: CHECKMATE IS NOT STALEMATE
 // ============================================================
 
 void testCheckmateIsNotStalemate() {
+
     Position position;
 
     CHECK(parseFEN(
@@ -269,11 +438,13 @@ void testCheckmateIsNotStalemate() {
     std::cout << "[PASS] Checkmate is not classified as stalemate\n";
 }
 
+
 // ============================================================
-// Test 12: Insufficient Material
+// TEST 15: INSUFFICIENT MATERIAL
 // ============================================================
 
 void testInsufficientMaterial() {
+
     Position position;
 
     // King versus king.
@@ -284,6 +455,7 @@ void testInsufficientMaterial() {
 
     CHECK(isInsufficientMaterial(position));
 
+
     // King and bishop versus king.
     CHECK(parseFEN(
         "7k/8/8/8/8/8/8/KB6 w - - 0 1",
@@ -292,6 +464,7 @@ void testInsufficientMaterial() {
 
     CHECK(isInsufficientMaterial(position));
 
+
     // King and knight versus king.
     CHECK(parseFEN(
         "7k/8/8/8/8/8/8/KN6 w - - 0 1",
@@ -299,6 +472,7 @@ void testInsufficientMaterial() {
     ));
 
     CHECK(isInsufficientMaterial(position));
+
 
     // Bishop versus bishop on same-coloured squares.
     // White bishop: b1. Black bishop: e2.
@@ -309,6 +483,7 @@ void testInsufficientMaterial() {
 
     CHECK(isInsufficientMaterial(position));
 
+
     // Bishop versus bishop on opposite-coloured squares.
     // White bishop: b1. Black bishop: f2.
     CHECK(parseFEN(
@@ -318,6 +493,7 @@ void testInsufficientMaterial() {
 
     CHECK(!isInsufficientMaterial(position));
 
+
     // Two knights versus bare king.
     CHECK(parseFEN(
         "7k/8/8/8/8/8/8/KNN5 w - - 0 1",
@@ -325,6 +501,7 @@ void testInsufficientMaterial() {
     ));
 
     CHECK(!isInsufficientMaterial(position));
+
 
     // Position containing a pawn.
     CHECK(parseFEN(
@@ -337,11 +514,13 @@ void testInsufficientMaterial() {
     std::cout << "[PASS] Insufficient material detection\n";
 }
 
+
 // ============================================================
-// Main
+// MAIN
 // ============================================================
 
 int main() {
+
     std::cout << "\nKnightfall Draw Tests\n\n";
 
     testPushAndSize();
@@ -350,9 +529,16 @@ int main() {
     testDifferentHashes();
     testPop();
     testClear();
+
     testRealMoveRepetition();
+
+    testIrreversibleBoundary();
+    testPopRestoresIrreversibleBoundary();
+    testMultipleIrreversibleBoundaries();
+
     testFiftyMoveRule();
     testSeventyFiveMoveRule();
+
     testStalemate();
     testCheckmateIsNotStalemate();
     testInsufficientMaterial();
@@ -361,3 +547,4 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+

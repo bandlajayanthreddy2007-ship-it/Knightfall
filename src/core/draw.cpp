@@ -8,65 +8,122 @@
 
 namespace knightfall {
 
+
 // ============================================================
-// Repetition History
+// REPETITION HISTORY
 // ============================================================
 
-void RepetitionHistory::push(std::uint64_t hash) {
+void RepetitionHistory::push(
+    std::uint64_t hash,
+    bool irreversible
+) {
+
+    const std::size_t newIndex = hashes.size();
+
+    std::size_t boundary = 0;
+
+    if (hashes.empty()) {
+
+        // First position in the history.
+        boundary = 0;
+
+    } else if (irreversible) {
+
+        // An irreversible move starts a new segment
+        // at the newly created position.
+        boundary = newIndex;
+
+    } else {
+
+        // Preserve the existing reversible segment.
+        boundary = reversibleStartIndices.back();
+    }
+
     hashes.push_back(hash);
+    reversibleStartIndices.push_back(boundary);
 }
+
 
 void RepetitionHistory::pop() {
+
     assert(!hashes.empty());
+    assert(hashes.size() == reversibleStartIndices.size());
+
     hashes.pop_back();
+    reversibleStartIndices.pop_back();
 }
 
+
 std::size_t RepetitionHistory::currentPositionOccurrences() const {
+
     if (hashes.empty()) {
         return 0;
     }
 
     const std::uint64_t currentHash = hashes.back();
 
+    const std::size_t boundary =
+        reversibleStartIndices.back();
+
     return static_cast<std::size_t>(
-        std::count(hashes.begin(), hashes.end(), currentHash)
+        std::count(
+            hashes.begin() + boundary,
+            hashes.end(),
+            currentHash
+        )
     );
 }
 
+
 bool RepetitionHistory::isThreefoldRepetition() const {
+
     return currentPositionOccurrences() >= 3;
 }
 
+
 std::size_t RepetitionHistory::size() const {
+
     return hashes.size();
 }
 
+
 void RepetitionHistory::clear() {
+
     hashes.clear();
+    reversibleStartIndices.clear();
 }
 
+
 // ============================================================
-// Move-Count Draw Rules
+// MOVE-COUNT DRAW RULES
 // ============================================================
 
 bool isFiftyMoveRuleDraw(const Position& position) {
+
     return position.halfmoveClock >= 100;
 }
 
+
 bool isSeventyFiveMoveRuleDraw(const Position& position) {
+
     return position.halfmoveClock >= 150;
 }
 
+
 // ============================================================
-// Threefold Repetition
+// THREEFOLD REPETITION
 // ============================================================
 
-bool isThreefoldRepetitionDraw(const RepetitionHistory& history) {
+bool isThreefoldRepetitionDraw(
+    const RepetitionHistory& history
+) {
+
     return history.isThreefoldRepetition();
 }
 
+
 // ============================================================
-// Stalemate
+// STALEMATE
 // ============================================================
 
 bool isStalemate(const Position& position) {
@@ -82,8 +139,9 @@ bool isStalemate(const Position& position) {
     return generateLegalMoves(positionCopy).empty();
 }
 
+
 // ============================================================
-// Insufficient Material
+// INSUFFICIENT MATERIAL
 // ============================================================
 
 bool isInsufficientMaterial(const Position& position) {
@@ -115,26 +173,39 @@ bool isInsufficientMaterial(const Position& position) {
         return false;
     }
 
-    const int whiteKnights = countBits(board.pieces[1]);
-    const int whiteBishops = countBits(board.pieces[2]);
+    const int whiteKnights =
+        countBits(board.pieces[1]);
 
-    const int blackKnights = countBits(board.pieces[7]);
-    const int blackBishops = countBits(board.pieces[8]);
+    const int whiteBishops =
+        countBits(board.pieces[2]);
 
-    const int totalKnights = whiteKnights + blackKnights;
-    const int totalBishops = whiteBishops + blackBishops;
+    const int blackKnights =
+        countBits(board.pieces[7]);
 
-    const int totalMinorPieces = totalKnights + totalBishops;
+    const int blackBishops =
+        countBits(board.pieces[8]);
+
+    const int totalKnights =
+        whiteKnights + blackKnights;
+
+    const int totalBishops =
+        whiteBishops + blackBishops;
+
+    const int totalMinorPieces =
+        totalKnights + totalBishops;
+
 
     // King versus king.
     if (totalMinorPieces == 0) {
         return true;
     }
 
+
     // King and one bishop or knight versus king.
     if (totalMinorPieces == 1) {
         return true;
     }
+
 
     // Bishop versus bishop on same-coloured squares.
     if (totalKnights == 0 && totalBishops == 2) {
@@ -158,4 +229,3 @@ bool isInsufficientMaterial(const Position& position) {
 }
 
 }
-
