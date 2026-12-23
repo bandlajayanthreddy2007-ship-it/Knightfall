@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/test_attacks.dir/tests/test_attacks.cpp.o CMakeFiles/test_attacks.dir/src/core/attacks.cpp.o -o test_attacks 
