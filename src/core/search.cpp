@@ -1,3 +1,4 @@
+
 #include "core/search.hpp"
 
 #include "core/draw.hpp"
@@ -47,6 +48,85 @@ bool isIrreversibleForRepetition(
            undo.previousCastlingRights != position.castlingRights;
 }
 
+// ============================================================
+// Move Ordering: MVV-LVA and Promotions
+// ============================================================
+
+int pieceOrderingValue(PieceType piece) {
+    switch (piece) {
+        case PieceType::PAWN:   return 100;
+        case PieceType::KNIGHT: return 300;
+        case PieceType::BISHOP: return 300;
+        case PieceType::ROOK:   return 500;
+        case PieceType::QUEEN:  return 900;
+        case PieceType::KING:   return 10'000;
+    }
+
+    return 0;
+}
+
+Piece pieceAt(const Position& position, Square square) {
+    const Bitboard mask = Bitboard{1} << squareIndex(square);
+
+    for (int i = 0; i < 12; ++i) {
+        if ((position.board.pieces[i] & mask) != 0) {
+            return static_cast<Piece>(i + 1);
+        }
+    }
+
+    return Piece::NONE;
+}
+
+int moveOrderingScore(const Position& position, const Move& move) {
+    int score = 0;
+
+    // MVV-LVA capture scoring.
+    if (move.isCapture()) {
+        Piece victim = Piece::NONE;
+
+        if (move.flag == MoveFlag::EN_PASSANT) {
+            victim = position.sideToMove == Color::WHITE
+                ? Piece::B_PAWN
+                : Piece::W_PAWN;
+        } else {
+            victim = pieceAt(position, move.to);
+        }
+
+        const Piece attacker = pieceAt(position, move.from);
+
+        if (isValidPiece(victim) && isValidPiece(attacker)) {
+            score += 10'000
+                + 10 * pieceOrderingValue(typeOf(victim))
+                - pieceOrderingValue(typeOf(attacker));
+        }
+    }
+
+    // Promotion priority.
+    if (move.isPromotion()) {
+        score += 20'000 + pieceOrderingValue(move.promotion);
+    }
+
+    return score;
+}
+
+void orderMoves(
+    const Position& position,
+    std::vector<Move>& moves
+) {
+    std::stable_sort(
+        moves.begin(),
+        moves.end(),
+        [&](const Move& a, const Move& b) {
+            return moveOrderingScore(position, a) >
+                   moveOrderingScore(position, b);
+        }
+    );
+}
+
+// ============================================================
+// Negamax Search
+// ============================================================
+
 int negamax(
     Position& position,
     RepetitionHistory& history,
@@ -58,9 +138,11 @@ int negamax(
 ) {
     ++context.nodes;
 
-    // Generate legal moves before checking automatic draws. Checkmate takes
-    // precedence over the automatic 75-move draw.
     std::vector<Move> legalMoves = generateLegalMoves(position);
+
+    // Restore move ordering.
+    orderMoves(position, legalMoves);
+
     const bool inCheck = isKingInCheck(position, position.sideToMove);
 
     if (legalMoves.empty()) {
@@ -71,7 +153,6 @@ int negamax(
         return 0;
     }
 
-    // A claimable draw is an available zero-score option, not a forced draw.
     const bool claimAvailable = canClaimDraw(position, history);
 
     if (depth <= 0) {
@@ -83,6 +164,7 @@ int negamax(
 
     if (claimAvailable) {
         alpha = std::max(alpha, 0);
+
         if (alpha >= beta) {
             return 0;
         }
@@ -126,6 +208,10 @@ int negamax(
 
 } // namespace
 
+// ============================================================
+// Root Search
+// ============================================================
+
 SearchResult searchBestMove(
     Position& position,
     RepetitionHistory& history,
@@ -140,6 +226,10 @@ SearchResult searchBestMove(
     result.validHistory = true;
 
     std::vector<Move> legalMoves = generateLegalMoves(position);
+
+    // Restore move ordering at the root too.
+    orderMoves(position, legalMoves);
+
     const bool inCheck = isKingInCheck(position, position.sideToMove);
 
     if (legalMoves.empty()) {
@@ -155,11 +245,10 @@ SearchResult searchBestMove(
     result.drawClaimAvailable = canClaimDraw(position, history);
 
     SearchContext context;
+
     int alpha = -SEARCH_INFINITY;
     const int beta = SEARCH_INFINITY;
 
-    // A draw claim is available immediately at the root. It remains an
-    // option unless a searched move scores better than zero.
     int bestScore = result.drawClaimAvailable ? 0 : -SEARCH_INFINITY;
 
     for (const Move& move : legalMoves) {
@@ -194,6 +283,7 @@ SearchResult searchBestMove(
 
     result.score = bestScore;
     result.nodesSearched = context.nodes;
+
     return result;
 }
 
