@@ -1,0 +1,222 @@
+#include "core/search.hpp"
+
+#include "core/fen.hpp"
+#include "core/makemove.hpp"
+#include "core/movegen.hpp"
+#include "core/zobrist.hpp"
+
+#include <cstdlib>
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace knightfall;
+
+namespace {
+
+int failures = 0;
+
+void check(bool condition, const std::string& message) {
+    if (condition) {
+        std::cout << "[PASS] " << message << '\n';
+    } else {
+        std::cerr << "[FAIL] " << message << '\n';
+        ++failures;
+    }
+}
+
+bool loadPosition(Position& position, const std::string& fen) {
+    const bool parsed = parseFEN(fen, position);
+    check(parsed, "FEN parses");
+    return parsed;
+}
+
+void testStartingPositionSearch() {
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult result = searchBestMove(position, history, 2);
+
+    check(result.validHistory, "Starting-position history is accepted");
+    check(result.bestMove.has_value(), "Search returns a move");
+    check(result.nodesSearched > 0, "Search visits nodes");
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Search restores the root position hash");
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Search restores the root board");
+    check(position.sideToMove == originalPosition.sideToMove,
+          "Search restores side to move");
+    check(history.size() == originalHistorySize,
+          "Search restores repetition-history size");
+    check(history.endsWith(position.zobristHash),
+          "Search leaves the root hash at the end of history");
+
+    if (result.bestMove.has_value()) {
+        std::vector<Move> legalMoves = generateLegalMoves(position);
+        bool found = false;
+
+        for (const Move& move : legalMoves) {
+            if (move.from == result.bestMove->from &&
+                move.to == result.bestMove->to &&
+                move.promotion == result.bestMove->promotion &&
+                move.flag == result.bestMove->flag) {
+                found = true;
+                break;
+            }
+        }
+
+        check(found, "Returned best move is legal");
+    }
+}
+
+void testRejectsMismatchedHistory() {
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash + 1U);
+
+    const SearchResult result = searchBestMove(position, history, 1);
+
+    check(!result.validHistory, "Mismatched root history is rejected");
+    check(!result.bestMove.has_value(), "Rejected search has no best move");
+}
+
+void testRejectsInvalidDepth() {
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result = searchBestMove(position, history, 0);
+
+    check(!result.validHistory, "Depth zero is rejected by public search API");
+}
+
+void testCheckmate() {
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/6Q1/6K1/8/8/8/8/8 b - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result = searchBestMove(position, history, 2);
+
+    check(result.validHistory, "Checkmate position history is accepted");
+    check(!result.bestMove.has_value(), "Checkmate has no legal best move");
+    check(result.score == -SEARCH_MATE_SCORE,
+          "Checkmate receives a losing mate score");
+}
+
+void testStalemate() {
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result = searchBestMove(position, history, 2);
+
+    check(result.validHistory, "Stalemate position history is accepted");
+    check(!result.bestMove.has_value(), "Stalemate has no legal best move");
+    check(result.score == 0, "Stalemate is scored as zero");
+}
+
+void testInsufficientMaterial() {
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/8/8/8/8/8/8/K7 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result = searchBestMove(position, history, 2);
+
+    check(result.validHistory, "Insufficient-material history is accepted");
+    check(!result.bestMove.has_value(),
+          "Automatic draw returns no best move");
+    check(result.score == 0, "Insufficient material is scored as zero");
+}
+
+void testSeventyFiveMoveDraw() {
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/8/8/8/8/8/8/KR6 w - - 150 76")) {
+        return;
+    }
+
+    // The rook ensures this is not already an insufficient-material draw.
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result = searchBestMove(position, history, 1);
+
+    check(result.validHistory, "75-move position history is accepted");
+    check(result.score == 0, "75-move automatic draw is scored as zero");
+}
+
+void testBlackPerspectiveEvaluation() {
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/8/8/8/8/8/4P3/K7 b - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result = searchBestMove(position, history, 1);
+
+    check(result.validHistory, "Black-to-move position history is accepted");
+    check(result.bestMove.has_value(), "Black receives a legal move");
+    check(result.score < 0,
+          "Evaluation is from the side-to-move perspective");
+}
+
+} // namespace
+
+int main() {
+    std::cout << "\nKnightfall Search Tests\n\n";
+
+    testStartingPositionSearch();
+    testRejectsMismatchedHistory();
+    testRejectsInvalidDepth();
+    testCheckmate();
+    testStalemate();
+    testInsufficientMaterial();
+    testSeventyFiveMoveDraw();
+    testBlackPerspectiveEvaluation();
+
+    if (failures != 0) {
+        std::cerr << "\n" << failures << " search test(s) failed.\n";
+        return EXIT_FAILURE;
+    }
+
+    std::cout << "\nAll search tests passed!\n";
+    return EXIT_SUCCESS;
+}

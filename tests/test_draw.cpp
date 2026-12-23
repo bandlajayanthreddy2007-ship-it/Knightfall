@@ -1,4 +1,3 @@
-
 #include "core/draw.hpp"
 #include "core/position.hpp"
 #include "core/makemove.hpp"
@@ -152,6 +151,30 @@ void testClear() {
     std::cout << "[PASS] Clear history\n";
 }
 
+
+
+// ============================================================
+// TEST 7: ENDS WITH
+// ============================================================
+
+void testEndsWith() {
+
+    RepetitionHistory history;
+
+    CHECK(!history.endsWith(100));
+
+    history.push(100);
+    CHECK(history.endsWith(100));
+
+    history.push(200);
+    CHECK(history.endsWith(200));
+    CHECK(!history.endsWith(100));
+
+    history.pop();
+    CHECK(history.endsWith(100));
+
+    std::cout << "[PASS] Repetition history endsWith\n";
+}
 
 // ============================================================
 // HELPER: MAKE MOVE AND RECORD RESULTING HASH
@@ -529,6 +552,7 @@ int main() {
     testDifferentHashes();
     testPop();
     testClear();
+    testEndsWith();
 
     testRealMoveRepetition();
 
@@ -547,4 +571,5 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+
 

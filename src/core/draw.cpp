@@ -87,6 +87,12 @@ std::size_t RepetitionHistory::size() const {
 }
 
 
+bool RepetitionHistory::endsWith(std::uint64_t hash) const {
+
+    return !hashes.empty() && hashes.back() == hash;
+}
+
+
 void RepetitionHistory::clear() {
 
     hashes.clear();
@@ -228,4 +234,5 @@ bool isInsufficientMaterial(const Position& position) {
     return false;
 }
 
-}
+} // namespace knightfall
+

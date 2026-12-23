@@ -32,8 +32,11 @@ public:
 
     std::size_t size() const;
 
-    void clear();
+    // Check whether the latest recorded hash matches
+    // the supplied position hash.
+    bool endsWith(std::uint64_t hash) const;
 
+    void clear();
 
 private:
 
@@ -77,5 +80,5 @@ bool isStalemate(const Position& position);
 
 bool isInsufficientMaterial(const Position& position);
 
-}
+} // namespace knightfall
 

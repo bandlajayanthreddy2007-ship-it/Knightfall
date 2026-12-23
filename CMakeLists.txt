@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 project(Knightfall
@@ -63,6 +62,7 @@ add_executable(knightfall
     src/core/draw.cpp
     src/core/game_state.cpp
     src/core/evaluation.cpp
+    src/core/search.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -481,3 +481,35 @@ add_test(
     NAME MakeUnmakeIntegrityTests
     COMMAND test_make_unmake_integrity
 )
+
+
+# ============================================================
+# Search Tests
+# ============================================================
+
+add_executable(test_search
+    tests/test_search.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+    src/core/draw.cpp
+    src/core/evaluation.cpp
+    src/core/search.cpp
+)
+
+target_include_directories(test_search PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_search PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_search)
+
+add_test(NAME SearchTests COMMAND test_search)
