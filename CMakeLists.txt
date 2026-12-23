@@ -513,3 +513,30 @@ target_compile_options(test_search PRIVATE
 enable_debug_sanitizers(test_search)
 
 add_test(NAME SearchTests COMMAND test_search)
+
+# ============================================================
+# Search Benchmark
+# ============================================================
+
+add_executable(benchmark_search
+    tests/benchmark_search.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+    src/core/draw.cpp
+    src/core/evaluation.cpp
+    src/core/search.cpp
+)
+
+target_include_directories(benchmark_search PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(benchmark_search PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)

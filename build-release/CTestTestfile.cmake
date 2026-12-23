@@ -1,0 +1,38 @@
+# CMake generated Testfile for 
+# Source directory: /home/jayanth-007/projects/Knightfall
+# Build directory: /home/jayanth-007/projects/Knightfall/build-release
+# 
+# This file includes the relevant testing commands required for 
+# testing this directory and lists subdirectories to be tested as well.
+add_test([=[BitboardTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_bitboard")
+set_tests_properties([=[BitboardTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;96;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[BoardTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_board")
+set_tests_properties([=[BoardTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;117;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[AttackTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_attacks")
+set_tests_properties([=[AttackTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;138;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[PositionTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_position")
+set_tests_properties([=[PositionTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;161;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[MoveTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_move")
+set_tests_properties([=[MoveTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;182;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[MoveGenerationTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_movegen")
+set_tests_properties([=[MoveGenerationTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;209;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[MakeUnmakeMoveTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_makemove")
+set_tests_properties([=[MakeUnmakeMoveTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;234;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[LegalMoveTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_legalmoves")
+set_tests_properties([=[LegalMoveTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;261;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[FENTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_fen")
+set_tests_properties([=[FENTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;285;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[PerftTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_perft")
+set_tests_properties([=[PerftTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;314;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[ZobristTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_zobrist")
+set_tests_properties([=[ZobristTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;339;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[DrawTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_draw")
+set_tests_properties([=[DrawTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;368;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[GameStateTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_game_state")
+set_tests_properties([=[GameStateTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;398;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[EvaluationTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_evaluation")
+set_tests_properties([=[EvaluationTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;424;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[MakeUnmakeIntegrityTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_make_unmake_integrity")
+set_tests_properties([=[MakeUnmakeIntegrityTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;480;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
+add_test([=[SearchTests]=] "/home/jayanth-007/projects/Knightfall/build-release/test_search")
+set_tests_properties([=[SearchTests]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/jayanth-007/projects/Knightfall/CMakeLists.txt;515;add_test;/home/jayanth-007/projects/Knightfall/CMakeLists.txt;0;")
