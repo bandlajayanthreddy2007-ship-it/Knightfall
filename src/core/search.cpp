@@ -7,15 +7,25 @@
 #include "core/movegen.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace knightfall {
 
 namespace {
 
+inline constexpr int MAX_SEARCH_PLY = 128;
+
 struct SearchContext {
     std::uint64_t nodes = 0;
+
+    // Two killer moves are stored for every search ply.
+    std::array<
+        std::array<std::optional<Move>, 2>,
+        MAX_SEARCH_PLY
+    > killerMoves{};
 };
 
 int evaluateForSideToMove(const Position& position) {
@@ -49,7 +59,7 @@ bool isIrreversibleForRepetition(
 }
 
 // ============================================================
-// Move Ordering: MVV-LVA and Promotions
+// Move Ordering: MVV-LVA, Promotions and Killer Moves
 // ============================================================
 
 int pieceOrderingValue(PieceType piece) {
@@ -77,10 +87,40 @@ Piece pieceAt(const Position& position, Square square) {
     return Piece::NONE;
 }
 
-int moveOrderingScore(const Position& position, const Move& move) {
+void storeKillerMove(
+    SearchContext& context,
+    int ply,
+    const Move& move
+) {
+    if (ply < 0 || ply >= MAX_SEARCH_PLY) {
+        return;
+    }
+
+    auto& killers = context.killerMoves[ply];
+
+    // Don't store the same move twice.
+    if (killers[0].has_value() && *killers[0] == move) {
+        return;
+    }
+
+    if (killers[1].has_value() && *killers[1] == move) {
+        return;
+    }
+
+    // Most recently encountered killer becomes the first killer.
+    killers[1] = killers[0];
+    killers[0] = move;
+}
+
+int moveOrderingScore(
+    const Position& position,
+    const Move& move,
+    const SearchContext& context,
+    int ply
+) {
     int score = 0;
 
-    // MVV-LVA capture scoring.
+    // Captures receive the highest priority after promotions.
     if (move.isCapture()) {
         Piece victim = Piece::NONE;
 
@@ -101,9 +141,26 @@ int moveOrderingScore(const Position& position, const Move& move) {
         }
     }
 
-    // Promotion priority.
+    // Promotions receive a high priority.
     if (move.isPromotion()) {
         score += 20'000 + pieceOrderingValue(move.promotion);
+    }
+
+    // Killer moves apply only to quiet, non-promotion moves.
+    if (!move.isCapture() &&
+        !move.isPromotion() &&
+        ply >= 0 &&
+        ply < MAX_SEARCH_PLY) {
+
+        const auto& killers = context.killerMoves[ply];
+
+        if (killers[0].has_value() && *killers[0] == move) {
+            score += 5'000;
+        } else if (
+            killers[1].has_value() && *killers[1] == move
+        ) {
+            score += 4'000;
+        }
     }
 
     return score;
@@ -111,14 +168,16 @@ int moveOrderingScore(const Position& position, const Move& move) {
 
 void orderMoves(
     const Position& position,
-    std::vector<Move>& moves
+    std::vector<Move>& moves,
+    const SearchContext& context,
+    int ply
 ) {
     std::stable_sort(
         moves.begin(),
         moves.end(),
         [&](const Move& a, const Move& b) {
-            return moveOrderingScore(position, a) >
-                   moveOrderingScore(position, b);
+            return moveOrderingScore(position, a, context, ply) >
+                   moveOrderingScore(position, b, context, ply);
         }
     );
 }
@@ -140,8 +199,7 @@ int negamax(
 
     std::vector<Move> legalMoves = generateLegalMoves(position);
 
-    // Restore move ordering.
-    orderMoves(position, legalMoves);
+    orderMoves(position, legalMoves, context, ply);
 
     const bool inCheck = isKingInCheck(position, position.sideToMove);
 
@@ -199,6 +257,11 @@ int negamax(
         alpha = std::max(alpha, score);
 
         if (alpha >= beta) {
+            // A quiet move causing a beta cutoff becomes a killer.
+            if (!move.isCapture() && !move.isPromotion()) {
+                storeKillerMove(context, ply, move);
+            }
+
             break;
         }
     }
@@ -225,10 +288,11 @@ SearchResult searchBestMove(
 
     result.validHistory = true;
 
+    SearchContext context;
+
     std::vector<Move> legalMoves = generateLegalMoves(position);
 
-    // Restore move ordering at the root too.
-    orderMoves(position, legalMoves);
+    orderMoves(position, legalMoves, context, 0);
 
     const bool inCheck = isKingInCheck(position, position.sideToMove);
 
@@ -243,8 +307,6 @@ SearchResult searchBestMove(
     }
 
     result.drawClaimAvailable = canClaimDraw(position, history);
-
-    SearchContext context;
 
     int alpha = -SEARCH_INFINITY;
     const int beta = SEARCH_INFINITY;
