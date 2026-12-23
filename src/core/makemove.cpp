@@ -215,7 +215,9 @@ void makeMove(
     // 2. Remove old en-passant hash contribution
     // --------------------------------------------------------
 
-    if (position.enPassantSquare >= 0) {
+    // An en-passant target contributes to the hash only
+    // when a legal en-passant capture was available.
+    if (hasLegalEnPassantCapture(position)) {
 
         position.zobristHash ^=
             zobristEnPassantKey(
@@ -373,26 +375,20 @@ void makeMove(
 
 
     // --------------------------------------------------------
-    // 8. Update en-passant target and hash
+    // 8. Update en-passant target
     // --------------------------------------------------------
 
+    // Remove the previous target.
+    // Its hash contribution was already removed in step 2.
     position.clearEnPassantSquare();
 
+    // A double pawn push creates a new en-passant target.
     if (move.flag == MoveFlag::DOUBLE_PAWN_PUSH) {
 
         const int direction =
             us == Color::WHITE ? 8 : -8;
 
         position.setEnPassantSquare(from + direction);
-    }
-
-
-    if (position.enPassantSquare >= 0) {
-
-        position.zobristHash ^=
-            zobristEnPassantKey(
-                position.enPassantSquare % 8
-            );
     }
 
 
@@ -434,6 +430,21 @@ void makeMove(
     // --------------------------------------------------------
 
     board.updateOccupancy();
+
+
+    // --------------------------------------------------------
+    // 12. Add new en-passant hash contribution
+    // --------------------------------------------------------
+
+    // The opponent's legal en-passant availability must be
+    // evaluated after the side switch and board update.
+    if (hasLegalEnPassantCapture(position)) {
+
+        position.zobristHash ^=
+            zobristEnPassantKey(
+                position.enPassantSquare % 8
+            );
+    }
 }
 
 
@@ -540,4 +551,3 @@ void unmakeMove(
 }
 
 } // namespace knightfall
-
