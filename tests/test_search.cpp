@@ -656,6 +656,157 @@ void testMoveOrderingSearchIsDeterministic() {
           "Repeated searches leave the root position and history unchanged");
 }
 
+
+// ============================================================
+// Consolidated Tactical Search Regression Tests
+// ============================================================
+
+void testTacticalPosition(
+    const std::string& name,
+    const std::string& fen,
+    const std::string& expectedMove,
+    int expectedFromDepth,
+    bool rejectExpectedMove = false
+) {
+    Position position;
+
+    if (!loadPosition(position, fen)) {
+        return;
+    }
+
+    const Position originalPosition = position;
+    const std::uint64_t originalHash = position.zobristHash;
+
+    bool casePassed = true;
+
+    for (int depth = 2; depth <= 6; ++depth) {
+        RepetitionHistory history;
+        history.push(position.zobristHash);
+        const std::size_t originalHistorySize = history.size();
+
+        const SearchResult result =
+            searchBestMove(position, history, depth);
+
+        const std::string actualMove = result.bestMove.has_value()
+            ? result.bestMove->toUci()
+            : "None";
+
+        const std::string depthLabel =
+            name + " at depth " + std::to_string(depth);
+
+        check(result.validHistory,
+              depthLabel + ": search accepts valid history");
+
+        check(result.bestMove.has_value(),
+              depthLabel + ": search returns a legal move");
+
+        check(result.nodesSearched > 0,
+              depthLabel + ": search visits nodes");
+
+        if (!expectedMove.empty() && depth >= expectedFromDepth) {
+            const bool moveMatches = actualMove == expectedMove;
+            check(
+                rejectExpectedMove ? !moveMatches : moveMatches,
+                depthLabel + (rejectExpectedMove
+                    ? ": avoids poisoned capture " + expectedMove
+                    : ": selects expected move " + expectedMove)
+            );
+        }
+
+        check(position.zobristHash == originalHash,
+              depthLabel + ": restores root Zobrist hash");
+
+        check(position.board.pieces == originalPosition.board.pieces,
+              depthLabel + ": restores root piece bitboards");
+
+        check(position.sideToMove == originalPosition.sideToMove,
+              depthLabel + ": restores side to move");
+
+        check(position.castlingRights == originalPosition.castlingRights,
+              depthLabel + ": restores castling rights");
+
+        check(position.enPassantSquare == originalPosition.enPassantSquare,
+              depthLabel + ": restores en-passant square");
+
+        check(position.halfmoveClock == originalPosition.halfmoveClock,
+              depthLabel + ": restores halfmove clock");
+
+        check(history.size() == originalHistorySize,
+              depthLabel + ": restores repetition-history size");
+
+        check(history.endsWith(originalHash),
+              depthLabel + ": preserves root hash in repetition history");
+
+        if (!result.validHistory || !result.bestMove.has_value() ||
+            position.zobristHash != originalHash ||
+            position.board.pieces != originalPosition.board.pieces ||
+            position.sideToMove != originalPosition.sideToMove ||
+            position.castlingRights != originalPosition.castlingRights ||
+            position.enPassantSquare != originalPosition.enPassantSquare ||
+            position.halfmoveClock != originalPosition.halfmoveClock ||
+            history.size() != originalHistorySize ||
+            !history.endsWith(originalHash)) {
+            casePassed = false;
+        }
+
+        if (!expectedMove.empty() && depth >= expectedFromDepth) {
+            const bool moveMatches = actualMove == expectedMove;
+            if (rejectExpectedMove ? moveMatches : !moveMatches) {
+                casePassed = false;
+            }
+        }
+    }
+
+    check(casePassed, name + ": consolidated tactical regression case passes");
+}
+
+void testConsolidatedTacticalSearchCases() {
+    std::cout << "\nConsolidated Tactical Search Tests\n";
+
+    testTacticalPosition(
+        "Starting position",
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "",
+        2
+    );
+
+    testTacticalPosition(
+        "High-value capture",
+        "4k3/8/8/3q4/4P3/8/8/4K2R w - - 0 1",
+        "e4d5",
+        3
+    );
+
+    testTacticalPosition(
+        "Promotion",
+        "4k3/P7/8/8/8/8/8/4K3 w - - 0 1",
+        "a7a8q",
+        2
+    );
+
+    testTacticalPosition(
+        "Poisoned capture",
+        "3rk3/8/8/3p4/8/8/8/3QK3 w - - 0 1",
+        "d1d5",
+        3,
+        true
+    );
+
+    testTacticalPosition(
+        "X-ray exchange",
+        "3rk3/8/8/R2b4/8/8/8/3QK3 w - - 0 1",
+        "a5d5",
+        2
+    );
+
+    testTacticalPosition(
+        "Quiet checkmate",
+        "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+        "g6g7",
+        2
+    );
+}
+
 } // namespace
 
 
@@ -681,6 +832,8 @@ int main() {
     testSearchFindsHighValueCapture();
     testSearchPromotesPawn();
     testMoveOrderingSearchIsDeterministic();
+
+    testConsolidatedTacticalSearchCases();
 
     if (failures != 0) {
 
