@@ -1,3 +1,4 @@
+
 #include "core/search.hpp"
 
 #include "core/fen.hpp"
@@ -17,21 +18,33 @@ namespace {
 int failures = 0;
 
 void check(bool condition, const std::string& message) {
+
     if (condition) {
         std::cout << "[PASS] " << message << '\n';
+
     } else {
         std::cerr << "[FAIL] " << message << '\n';
         ++failures;
     }
 }
 
+
 bool loadPosition(Position& position, const std::string& fen) {
+
     const bool parsed = parseFEN(fen, position);
+
     check(parsed, "FEN parses");
+
     return parsed;
 }
 
+
+// ============================================================
+// Existing Search Tests
+// ============================================================
+
 void testStartingPositionSearch() {
+
     Position position;
     position.setStartingPosition();
 
@@ -41,31 +54,47 @@ void testStartingPositionSearch() {
     const Position originalPosition = position;
     const std::size_t originalHistorySize = history.size();
 
-    const SearchResult result = searchBestMove(position, history, 2);
+    const SearchResult result =
+        searchBestMove(position, history, 2);
 
-    check(result.validHistory, "Starting-position history is accepted");
-    check(result.bestMove.has_value(), "Search returns a move");
-    check(result.nodesSearched > 0, "Search visits nodes");
+    check(result.validHistory,
+          "Starting-position history is accepted");
+
+    check(result.bestMove.has_value(),
+          "Search returns a move");
+
+    check(result.nodesSearched > 0,
+          "Search visits nodes");
+
     check(position.zobristHash == originalPosition.zobristHash,
           "Search restores the root position hash");
+
     check(position.board.pieces == originalPosition.board.pieces,
           "Search restores the root board");
+
     check(position.sideToMove == originalPosition.sideToMove,
           "Search restores side to move");
+
     check(history.size() == originalHistorySize,
           "Search restores repetition-history size");
+
     check(history.endsWith(position.zobristHash),
           "Search leaves the root hash at the end of history");
 
     if (result.bestMove.has_value()) {
-        std::vector<Move> legalMoves = generateLegalMoves(position);
+
+        std::vector<Move> legalMoves =
+            generateLegalMoves(position);
+
         bool found = false;
 
         for (const Move& move : legalMoves) {
+
             if (move.from == result.bestMove->from &&
                 move.to == result.bestMove->to &&
                 move.promotion == result.bestMove->promotion &&
                 move.flag == result.bestMove->flag) {
+
                 found = true;
                 break;
             }
@@ -75,32 +104,44 @@ void testStartingPositionSearch() {
     }
 }
 
+
 void testRejectsMismatchedHistory() {
+
     Position position;
     position.setStartingPosition();
 
     RepetitionHistory history;
     history.push(position.zobristHash + 1U);
 
-    const SearchResult result = searchBestMove(position, history, 1);
+    const SearchResult result =
+        searchBestMove(position, history, 1);
 
-    check(!result.validHistory, "Mismatched root history is rejected");
-    check(!result.bestMove.has_value(), "Rejected search has no best move");
+    check(!result.validHistory,
+          "Mismatched root history is rejected");
+
+    check(!result.bestMove.has_value(),
+          "Rejected search has no best move");
 }
 
+
 void testRejectsInvalidDepth() {
+
     Position position;
     position.setStartingPosition();
 
     RepetitionHistory history;
     history.push(position.zobristHash);
 
-    const SearchResult result = searchBestMove(position, history, 0);
+    const SearchResult result =
+        searchBestMove(position, history, 0);
 
-    check(!result.validHistory, "Depth zero is rejected by public search API");
+    check(!result.validHistory,
+          "Depth zero is rejected by public search API");
 }
 
+
 void testCheckmate() {
+
     Position position;
 
     if (!loadPosition(
@@ -112,15 +153,22 @@ void testCheckmate() {
     RepetitionHistory history;
     history.push(position.zobristHash);
 
-    const SearchResult result = searchBestMove(position, history, 2);
+    const SearchResult result =
+        searchBestMove(position, history, 2);
 
-    check(result.validHistory, "Checkmate position history is accepted");
-    check(!result.bestMove.has_value(), "Checkmate has no legal best move");
+    check(result.validHistory,
+          "Checkmate position history is accepted");
+
+    check(!result.bestMove.has_value(),
+          "Checkmate has no legal best move");
+
     check(result.score == -SEARCH_MATE_SCORE,
           "Checkmate receives a losing mate score");
 }
 
+
 void testStalemate() {
+
     Position position;
 
     if (!loadPosition(
@@ -132,14 +180,22 @@ void testStalemate() {
     RepetitionHistory history;
     history.push(position.zobristHash);
 
-    const SearchResult result = searchBestMove(position, history, 2);
+    const SearchResult result =
+        searchBestMove(position, history, 2);
 
-    check(result.validHistory, "Stalemate position history is accepted");
-    check(!result.bestMove.has_value(), "Stalemate has no legal best move");
-    check(result.score == 0, "Stalemate is scored as zero");
+    check(result.validHistory,
+          "Stalemate position history is accepted");
+
+    check(!result.bestMove.has_value(),
+          "Stalemate has no legal best move");
+
+    check(result.score == 0,
+          "Stalemate is scored as zero");
 }
 
+
 void testInsufficientMaterial() {
+
     Position position;
 
     if (!loadPosition(
@@ -151,15 +207,22 @@ void testInsufficientMaterial() {
     RepetitionHistory history;
     history.push(position.zobristHash);
 
-    const SearchResult result = searchBestMove(position, history, 2);
+    const SearchResult result =
+        searchBestMove(position, history, 2);
 
-    check(result.validHistory, "Insufficient-material history is accepted");
+    check(result.validHistory,
+          "Insufficient-material history is accepted");
+
     check(!result.bestMove.has_value(),
           "Automatic draw returns no best move");
-    check(result.score == 0, "Insufficient material is scored as zero");
+
+    check(result.score == 0,
+          "Insufficient material is scored as zero");
 }
 
+
 void testSeventyFiveMoveDraw() {
+
     Position position;
 
     if (!loadPosition(
@@ -168,17 +231,22 @@ void testSeventyFiveMoveDraw() {
         return;
     }
 
-    // The rook ensures this is not already an insufficient-material draw.
     RepetitionHistory history;
     history.push(position.zobristHash);
 
-    const SearchResult result = searchBestMove(position, history, 1);
+    const SearchResult result =
+        searchBestMove(position, history, 1);
 
-    check(result.validHistory, "75-move position history is accepted");
-    check(result.score == 0, "75-move automatic draw is scored as zero");
+    check(result.validHistory,
+          "75-move position history is accepted");
+
+    check(result.score == 0,
+          "75-move automatic draw is scored as zero");
 }
 
+
 void testBlackPerspectiveEvaluation() {
+
     Position position;
 
     if (!loadPosition(
@@ -190,17 +258,132 @@ void testBlackPerspectiveEvaluation() {
     RepetitionHistory history;
     history.push(position.zobristHash);
 
-    const SearchResult result = searchBestMove(position, history, 1);
+    const SearchResult result =
+        searchBestMove(position, history, 1);
 
-    check(result.validHistory, "Black-to-move position history is accepted");
-    check(result.bestMove.has_value(), "Black receives a legal move");
+    check(result.validHistory,
+          "Black-to-move position history is accepted");
+
+    check(result.bestMove.has_value(),
+          "Black receives a legal move");
+
     check(result.score < 0,
           "Evaluation is from the side-to-move perspective");
 }
 
+
+// ============================================================
+// Quiescence Search Tests
+// ============================================================
+
+void testQuiescenceFindsMateAtHorizon() {
+
+    Position position;
+
+    // White can deliver Qg7#.
+    // At depth 1, the resulting checkmate is encountered
+    // immediately beyond the normal search horizon.
+    if (!loadPosition(
+            position,
+            "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult result =
+        searchBestMove(position, history, 1);
+
+    check(result.validHistory,
+          "Horizon-mate position history is accepted");
+
+    check(result.bestMove.has_value(),
+          "Search finds a mating move at the horizon");
+
+    check(result.score >= SEARCH_MATE_SCORE - 1,
+          "Quiescence recognises mate beyond normal depth");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Quiescence search restores the root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Quiescence search restores the root board");
+
+    check(history.size() == originalHistorySize,
+          "Quiescence search restores repetition history");
+
+    if (result.bestMove.has_value()) {
+
+        UndoInfo undo;
+
+        makeMove(position, *result.bestMove, undo);
+
+        const std::vector<Move> opponentMoves =
+            generateLegalMoves(position);
+
+        const bool opponentInCheck =
+            isKingInCheck(position, position.sideToMove);
+
+        check(
+            opponentMoves.empty() && opponentInCheck,
+            "Returned horizon move actually delivers checkmate"
+        );
+
+        unmakeMove(position, *result.bestMove, undo);
+    }
+}
+
+
+void testQuiescencePreservesPositionAfterSearch() {
+
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/8/8/8/8/8/4p3/KR6 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult result =
+        searchBestMove(position, history, 2);
+
+    check(result.validHistory,
+          "Tactical position history is accepted");
+
+    check(result.nodesSearched > 0,
+          "Tactical search visits nodes");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Tactical search restores position hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Tactical search restores board");
+
+    check(position.sideToMove == originalPosition.sideToMove,
+          "Tactical search restores side to move");
+
+    check(history.size() == originalHistorySize,
+          "Tactical search restores history size");
+
+    check(history.endsWith(position.zobristHash),
+          "Tactical search preserves final history hash");
+}
+
 } // namespace
 
+
 int main() {
+
     std::cout << "\nKnightfall Search Tests\n\n";
 
     testStartingPositionSearch();
@@ -212,11 +395,20 @@ int main() {
     testSeventyFiveMoveDraw();
     testBlackPerspectiveEvaluation();
 
+    testQuiescenceFindsMateAtHorizon();
+    testQuiescencePreservesPositionAfterSearch();
+
     if (failures != 0) {
-        std::cerr << "\n" << failures << " search test(s) failed.\n";
+
+        std::cerr
+            << "\n"
+            << failures
+            << " search test(s) failed.\n";
+
         return EXIT_FAILURE;
     }
 
     std::cout << "\nAll search tests passed!\n";
+
     return EXIT_SUCCESS;
 }

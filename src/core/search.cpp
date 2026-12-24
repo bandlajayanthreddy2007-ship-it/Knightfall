@@ -18,6 +18,7 @@ namespace knightfall {
 namespace {
 
 inline constexpr int MAX_SEARCH_PLY = 128;
+inline constexpr int MAX_QUIESCENCE_PLY = 32;
 inline constexpr int MAX_HISTORY_SCORE = 16'384;
 
 struct SearchContext {
@@ -282,6 +283,156 @@ void orderMoves(
 
 
 // ============================================================
+// Quiescence Search
+// ============================================================
+
+int quiescence(
+    Position& position,
+    RepetitionHistory& history,
+    int alpha,
+    int beta,
+    int ply,
+    int qPly,
+    SearchContext& context
+) {
+
+    ++context.nodes;
+
+    std::vector<Move> legalMoves =
+        generateLegalMoves(position);
+
+    const bool inCheck =
+        isKingInCheck(position, position.sideToMove);
+
+    // Detect checkmate and stalemate before evaluation.
+    if (legalMoves.empty()) {
+        return inCheck
+            ? -SEARCH_MATE_SCORE + ply
+            : 0;
+    }
+
+    if (isAutomaticDraw(position)) {
+        return 0;
+    }
+
+    const bool claimAvailable =
+        canClaimDraw(position, history);
+
+    int bestScore = claimAvailable
+        ? 0
+        : -SEARCH_INFINITY;
+
+    // --------------------------------------------------------
+    // Emergency safety limit
+    // --------------------------------------------------------
+
+    if (qPly >= MAX_QUIESCENCE_PLY) {
+
+        const int fallbackScore =
+            evaluateForSideToMove(position);
+
+        return claimAvailable
+            ? std::max(0, fallbackScore)
+            : fallbackScore;
+    }
+
+    // --------------------------------------------------------
+    // Stand-pat evaluation
+    // --------------------------------------------------------
+
+    if (!inCheck) {
+
+        const int standPat =
+            evaluateForSideToMove(position);
+
+        bestScore = std::max(bestScore, standPat);
+
+        if (bestScore >= beta) {
+            return bestScore;
+        }
+
+        alpha = std::max(alpha, bestScore);
+
+    } else if (claimAvailable) {
+
+        // A draw claim is an available alternative.
+        // Stand-pat evaluation itself is forbidden in check.
+        alpha = std::max(alpha, 0);
+
+        if (alpha >= beta) {
+            return 0;
+        }
+    }
+
+    // --------------------------------------------------------
+    // Select moves
+    // --------------------------------------------------------
+
+    if (!inCheck) {
+
+        // Outside check, only captures and promotions are
+        // searched in quiescence.
+        legalMoves.erase(
+            std::remove_if(
+                legalMoves.begin(),
+                legalMoves.end(),
+                [](const Move& move) {
+                    return !move.isCapture() &&
+                           !move.isPromotion();
+                }
+            ),
+            legalMoves.end()
+        );
+    }
+
+    // In check, retain every legal evasion.
+    orderMoves(position, legalMoves, context, ply);
+
+    // --------------------------------------------------------
+    // Recursive tactical search
+    // --------------------------------------------------------
+
+    for (const Move& move : legalMoves) {
+
+        UndoInfo undo;
+
+        makeMove(position, move, undo);
+
+        const bool irreversible =
+            isIrreversibleForRepetition(undo, position);
+
+        history.push(position.zobristHash, irreversible);
+
+        const int score = -quiescence(
+            position,
+            history,
+            -beta,
+            -alpha,
+            ply + 1,
+            qPly + 1,
+            context
+        );
+
+        history.pop();
+
+        unmakeMove(position, move, undo);
+
+        if (score > bestScore) {
+            bestScore = score;
+        }
+
+        alpha = std::max(alpha, score);
+
+        if (alpha >= beta) {
+            break;
+        }
+    }
+
+    return bestScore;
+}
+
+
+// ============================================================
 // Negamax Search with Transposition Table
 // ============================================================
 
@@ -294,6 +445,20 @@ int negamax(
     int ply,
     SearchContext& context
 ) {
+
+    // The horizon is handled by quiescence, which counts
+    // its own node. This avoids counting the same node twice.
+    if (depth <= 0) {
+        return quiescence(
+            position,
+            history,
+            alpha,
+            beta,
+            ply,
+            0,
+            context
+        );
+    }
 
     ++context.nodes;
 
@@ -317,16 +482,6 @@ int negamax(
     const bool claimAvailable =
         canClaimDraw(position, history);
 
-    if (depth <= 0) {
-
-        const int staticScore =
-            evaluateForSideToMove(position);
-
-        return claimAvailable
-            ? std::max(0, staticScore)
-            : staticScore;
-    }
-
     const int originalAlpha = alpha;
 
     // --------------------------------------------------------
@@ -342,8 +497,6 @@ int negamax(
 
         ttMove = ttEntry->bestMove;
 
-        // Score reuse is restricted to a fresh reversible
-        // segment, with no currently available draw claim.
         const bool repetitionSafe =
             history.isAtReversibleBoundary() &&
             !claimAvailable;
@@ -374,7 +527,7 @@ int negamax(
         }
     }
 
-    // TT move is used for ordering even when its score
+    // TT move is useful for ordering even when its score
     // cannot safely be reused.
     orderMoves(position, legalMoves, context, ply, ttMove);
 
@@ -487,7 +640,7 @@ int negamax(
 
 
 // ============================================================
-// Root Search
+// Root Search with Iterative Deepening
 // ============================================================
 
 SearchResult searchBestMove(
@@ -505,6 +658,9 @@ SearchResult searchBestMove(
 
     result.validHistory = true;
 
+    // One context is shared by every iteration. In particular,
+    // the transposition table and move-ordering heuristics retain
+    // information gathered by shallower iterations.
     SearchContext context;
 
     std::vector<Move> legalMoves =
@@ -531,53 +687,83 @@ SearchResult searchBestMove(
     result.drawClaimAvailable =
         canClaimDraw(position, history);
 
-    int alpha = -SEARCH_INFINITY;
-
     const int beta = SEARCH_INFINITY;
 
-    int bestScore = result.drawClaimAvailable
-        ? 0
-        : -SEARCH_INFINITY;
+    // Iterative deepening: complete depth 1, then depth 2, and so
+    // on, up to the requested maximum depth.
+    for (int currentDepth = 1;
+         currentDepth <= depth;
+         ++currentDepth) {
 
-    for (const Move& move : legalMoves) {
+        // The previous iteration's principal move is a strong
+        // candidate, so search it first at the new depth.
+        if (result.bestMove.has_value()) {
 
-        UndoInfo undo;
+            const auto previousBest = std::find(
+                legalMoves.begin(),
+                legalMoves.end(),
+                *result.bestMove
+            );
 
-        makeMove(position, move, undo);
-
-        const bool irreversible =
-            isIrreversibleForRepetition(undo, position);
-
-        history.push(position.zobristHash, irreversible);
-
-        const int score = -negamax(
-            position,
-            history,
-            depth - 1,
-            -beta,
-            -alpha,
-            1,
-            context
-        );
-
-        history.pop();
-
-        unmakeMove(position, move, undo);
-
-        if (score > bestScore) {
-
-            bestScore = score;
-            result.bestMove = move;
+            if (previousBest != legalMoves.end()) {
+                std::rotate(
+                    legalMoves.begin(),
+                    previousBest,
+                    previousBest + 1
+                );
+            }
         }
 
-        alpha = std::max(alpha, score);
+        int alpha = -SEARCH_INFINITY;
+
+        int iterationBestScore = result.drawClaimAvailable
+            ? 0
+            : -SEARCH_INFINITY;
+
+        std::optional<Move> iterationBestMove = std::nullopt;
+
+        for (const Move& move : legalMoves) {
+
+            UndoInfo undo;
+
+            makeMove(position, move, undo);
+
+            const bool irreversible =
+                isIrreversibleForRepetition(undo, position);
+
+            history.push(position.zobristHash, irreversible);
+
+            const int score = -negamax(
+                position,
+                history,
+                currentDepth - 1,
+                -beta,
+                -alpha,
+                1,
+                context
+            );
+
+            history.pop();
+
+            unmakeMove(position, move, undo);
+
+            if (score > iterationBestScore) {
+
+                iterationBestScore = score;
+                iterationBestMove = move;
+            }
+
+            alpha = std::max(alpha, score);
+        }
+
+        // Publish only a fully completed iteration's result.
+        result.score = iterationBestScore;
+        result.bestMove = iterationBestMove;
     }
 
-    result.score = bestScore;
     result.nodesSearched = context.nodes;
 
     return result;
 }
 
 } // namespace knightfall
-
