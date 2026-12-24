@@ -538,6 +538,46 @@ void testInsufficientMaterial() {
 }
 
 
+
+// ============================================================
+// TEST 16: REVERSIBLE-BOUNDARY STATE TRANSITIONS
+// ============================================================
+
+void testReversibleBoundaryState() {
+
+    RepetitionHistory history;
+
+    CHECK(!history.isAtReversibleBoundary());
+
+    // Initial position starts a reversible segment.
+    history.push(100);
+    CHECK(history.isAtReversibleBoundary());
+
+    // Reversible moves remain inside the segment.
+    history.push(200);
+    CHECK(!history.isAtReversibleBoundary());
+
+    history.push(300);
+    CHECK(!history.isAtReversibleBoundary());
+
+    // An irreversible move starts a new segment.
+    history.push(400, true);
+    CHECK(history.isAtReversibleBoundary());
+
+    // A subsequent reversible move leaves the boundary.
+    history.push(500);
+    CHECK(!history.isAtReversibleBoundary());
+
+    // Undo restores the boundary state of the preceding position.
+    history.pop();
+    CHECK(history.isAtReversibleBoundary());
+
+    history.pop();
+    CHECK(!history.isAtReversibleBoundary());
+
+    std::cout << "[PASS] Reversible-boundary state transitions\n";
+}
+
 // ============================================================
 // MAIN
 // ============================================================
@@ -566,10 +606,10 @@ int main() {
     testStalemate();
     testCheckmateIsNotStalemate();
     testInsufficientMaterial();
+    testReversibleBoundaryState();
 
     std::cout << "\nAll draw tests passed!\n";
 
     return EXIT_SUCCESS;
 }
-
 

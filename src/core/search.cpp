@@ -6,6 +6,7 @@
 #include "core/makemove.hpp"
 #include "core/movegen.hpp"
 #include "core/transposition_table.hpp"
+#include "core/tt_reuse.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -357,10 +358,30 @@ int quiescence(
         : -SEARCH_INFINITY;
 
     // --------------------------------------------------------
-    // Emergency safety limit
+    // Absolute search-ply safety limit
     // --------------------------------------------------------
 
-    if (qPly >= MAX_QUIESCENCE_PLY) {
+    // This is the final guard for exceptionally long checking
+    // sequences. Terminal positions and automatic draws have
+    // already been handled above.
+    if (ply >= MAX_SEARCH_PLY) {
+
+        const int fallbackScore =
+            evaluateForSideToMove(position);
+
+        return claimAvailable
+            ? std::max(0, fallbackScore)
+            : fallbackScore;
+    }
+
+    // --------------------------------------------------------
+    // Quiescence safety limit
+    // --------------------------------------------------------
+
+    // At the normal qsearch limit, stop tactical expansion only
+    // when the side to move is not in check. A checked position
+    // must still search its legal evasions.
+    if (qPly >= MAX_QUIESCENCE_PLY && !inCheck) {
 
         const int fallbackScore =
             evaluateForSideToMove(position);
@@ -482,7 +503,10 @@ int negamax(
 
     // The horizon is handled by quiescence, which counts
     // its own node. This avoids counting the same node twice.
-    if (depth <= 0) {
+    if (depth <= 0 || ply >= MAX_SEARCH_PLY) {
+        // Route the absolute ply limit through quiescence so it
+        // can still recognize checkmate, stalemate and automatic
+        // draws before applying its final static-evaluation guard.
         return quiescence(
             position,
             history,
@@ -531,16 +555,17 @@ int negamax(
 
         ttMove = ttEntry->bestMove;
 
-        const bool repetitionSafe =
-            history.isAtReversibleBoundary() &&
-            !claimAvailable;
+        const bool scoreReusable =
+            detail::canReuseTTScore(
+                history.isAtReversibleBoundary(),
+                claimAvailable,
+                ttEntry->halfmoveClock,
+                position.halfmoveClock,
+                ttEntry->depth,
+                depth
+            );
 
-        const bool clockCompatible =
-            ttEntry->halfmoveClock == position.halfmoveClock;
-
-        if (repetitionSafe &&
-            clockCompatible &&
-            ttEntry->depth >= depth) {
+        if (scoreReusable) {
 
             const int ttScore =
                 scoreFromTT(ttEntry->score, ply);

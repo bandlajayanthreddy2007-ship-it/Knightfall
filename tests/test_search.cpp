@@ -4,8 +4,10 @@
 #include "core/makemove.hpp"
 #include "core/movegen.hpp"
 #include "core/zobrist.hpp"
+#include "core/tt_reuse.hpp"
 
 #include <cstdlib>
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -807,6 +809,119 @@ void testConsolidatedTacticalSearchCases() {
     );
 }
 
+
+// ============================================================
+// Draw-Claim Regression Tests
+// ============================================================
+
+void testSearchPreservesThreefoldDrawClaim() {
+
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+
+    // Three occurrences of the current root position.
+    history.push(position.zobristHash);
+    history.push(position.zobristHash);
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const SearchResult result =
+        searchBestMove(position, history, 3);
+
+    check(result.validHistory,
+          "Threefold-claim search accepts valid history");
+
+    check(result.drawClaimAvailable,
+          "Search recognises available threefold claim");
+
+    check(result.score >= 0,
+          "Search does not choose a result worse than claiming a draw");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Threefold-claim search restores root position");
+
+    check(history.size() == 3,
+          "Threefold-claim search restores history size");
+
+    check(history.endsWith(position.zobristHash),
+          "Threefold-claim search preserves root history hash");
+}
+
+
+void testSearchPreservesFiftyMoveDrawClaim() {
+
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/8/8/8/8/8/8/KR6 w - - 100 76")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const SearchResult result =
+        searchBestMove(position, history, 3);
+
+    check(result.validHistory,
+          "Fifty-move-claim search accepts valid history");
+
+    check(result.drawClaimAvailable,
+          "Search recognises available fifty-move claim");
+
+    check(result.score >= 0,
+          "Search preserves the option to claim a draw");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Fifty-move-claim search restores root position");
+
+    check(history.size() == 1,
+          "Fifty-move-claim search restores history size");
+
+    check(history.endsWith(position.zobristHash),
+          "Fifty-move-claim search preserves root history hash");
+}
+
+
+void testTTScoreReuseEligibility() {
+
+    using knightfall::detail::canReuseTTScore;
+
+    check(
+        canReuseTTScore(true, false, 20, 20, 8, 6),
+        "TT score reuse allowed when all conditions are satisfied"
+    );
+
+    check(
+        !canReuseTTScore(true, false, 20, 21, 8, 6),
+        "TT score reuse rejected for halfmove-clock mismatch"
+    );
+
+    check(
+        !canReuseTTScore(false, false, 20, 20, 8, 6),
+        "TT score reuse rejected outside reversible boundary"
+    );
+
+    check(
+        !canReuseTTScore(true, true, 20, 20, 8, 6),
+        "TT score reuse rejected when draw claim is available"
+    );
+
+    check(
+        !canReuseTTScore(true, false, 20, 20, 5, 6),
+        "TT score reuse rejected when stored depth is insufficient"
+    );
+
+    check(
+        canReuseTTScore(true, false, 20, 20, 6, 6),
+        "TT score reuse allowed at equal search depth"
+    );
+}
+
 } // namespace
 
 
@@ -834,6 +949,10 @@ int main() {
     testMoveOrderingSearchIsDeterministic();
 
     testConsolidatedTacticalSearchCases();
+
+    testSearchPreservesThreefoldDrawClaim();
+    testSearchPreservesFiftyMoveDrawClaim();
+    testTTScoreReuseEligibility();
 
     if (failures != 0) {
 
