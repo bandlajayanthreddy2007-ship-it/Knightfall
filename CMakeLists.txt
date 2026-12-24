@@ -64,6 +64,7 @@ add_executable(knightfall
     src/core/evaluation.cpp
     src/core/search.cpp
     src/core/transposition_table.cpp
+    src/core/see.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -568,3 +569,27 @@ add_test(
     NAME TranspositionTableTests
     COMMAND test_transposition_table
 )
+
+
+# ============================================================
+# Static Exchange Evaluation Tests
+# ============================================================
+
+add_executable(test_see
+    tests/test_see.cpp
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/move.cpp
+    src/core/see.cpp
+)
+target_include_directories(test_see PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_see PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_see)
+
+add_test(NAME SEETests COMMAND test_see)
