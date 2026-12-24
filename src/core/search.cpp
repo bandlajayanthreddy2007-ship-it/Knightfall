@@ -17,6 +17,7 @@ namespace knightfall {
 namespace {
 
 inline constexpr int MAX_SEARCH_PLY = 128;
+inline constexpr int MAX_HISTORY_SCORE = 16'384;
 
 struct SearchContext {
     std::uint64_t nodes = 0;
@@ -26,6 +27,16 @@ struct SearchContext {
         std::array<std::optional<Move>, 2>,
         MAX_SEARCH_PLY
     > killerMoves{};
+
+    // History scores indexed by:
+    // [side to move][origin square][destination square].
+    std::array<
+        std::array<
+            std::array<int, 64>,
+            64
+        >,
+        2
+    > historyScores{};
 };
 
 int evaluateForSideToMove(const Position& position) {
@@ -59,7 +70,7 @@ bool isIrreversibleForRepetition(
 }
 
 // ============================================================
-// Move Ordering: MVV-LVA, Promotions and Killer Moves
+// Move Ordering: MVV-LVA, Promotions, Killers and History
 // ============================================================
 
 int pieceOrderingValue(PieceType piece) {
@@ -87,6 +98,10 @@ Piece pieceAt(const Position& position, Square square) {
     return Piece::NONE;
 }
 
+// ------------------------------------------------------------
+// Killer Heuristic
+// ------------------------------------------------------------
+
 void storeKillerMove(
     SearchContext& context,
     int ply,
@@ -107,10 +122,52 @@ void storeKillerMove(
         return;
     }
 
-    // Most recently encountered killer becomes the first killer.
+    // Most recently encountered killer becomes first killer.
     killers[1] = killers[0];
     killers[0] = move;
 }
+
+// ------------------------------------------------------------
+// History Heuristic
+// ------------------------------------------------------------
+
+int getHistoryScore(
+    const Position& position,
+    const Move& move,
+    const SearchContext& context
+) {
+    const int side = static_cast<int>(position.sideToMove);
+    const int from = squareIndex(move.from);
+    const int to = squareIndex(move.to);
+
+    return context.historyScores[side][from][to];
+}
+
+void updateHistoryScore(
+    const Position& position,
+    const Move& move,
+    SearchContext& context,
+    int depth
+) {
+    const int side = static_cast<int>(position.sideToMove);
+    const int from = squareIndex(move.from);
+    const int to = squareIndex(move.to);
+
+    // Limit the bonus to avoid excessively large updates.
+    const int boundedDepth = std::min(depth, 20);
+    const int bonus = boundedDepth * boundedDepth;
+
+    int& currentScore =
+        context.historyScores[side][from][to];
+
+    // Gravity update keeps the history score bounded.
+    currentScore += bonus -
+        (currentScore * bonus / MAX_HISTORY_SCORE);
+}
+
+// ------------------------------------------------------------
+// Combined Move Ordering Score
+// ------------------------------------------------------------
 
 int moveOrderingScore(
     const Position& position,
@@ -120,7 +177,7 @@ int moveOrderingScore(
 ) {
     int score = 0;
 
-    // Captures receive the highest priority after promotions.
+    // Captures: MVV-LVA.
     if (move.isCapture()) {
         Piece victim = Piece::NONE;
 
@@ -161,6 +218,11 @@ int moveOrderingScore(
         ) {
             score += 4'000;
         }
+    }
+
+    // History scores influence quiet move ordering.
+    if (!move.isCapture() && !move.isPromotion()) {
+        score += getHistoryScore(position, move, context) / 16;
     }
 
     return score;
@@ -257,9 +319,19 @@ int negamax(
         alpha = std::max(alpha, score);
 
         if (alpha >= beta) {
-            // A quiet move causing a beta cutoff becomes a killer.
+
+            // Only quiet, non-promotion moves update
+            // Killer and History Heuristics.
             if (!move.isCapture() && !move.isPromotion()) {
+
                 storeKillerMove(context, ply, move);
+
+                updateHistoryScore(
+                    position,
+                    move,
+                    context,
+                    depth
+                );
             }
 
             break;
@@ -350,3 +422,4 @@ SearchResult searchBestMove(
 }
 
 } // namespace knightfall
+
