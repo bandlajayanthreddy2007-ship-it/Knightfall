@@ -93,6 +93,20 @@ bool RepetitionHistory::endsWith(std::uint64_t hash) const {
 }
 
 
+// ------------------------------------------------------------
+// Reversible Boundary Check
+// ------------------------------------------------------------
+
+bool RepetitionHistory::isAtReversibleBoundary() const {
+
+    if (hashes.empty()) {
+        return false;
+    }
+
+    return reversibleStartIndices.back() == hashes.size() - 1;
+}
+
+
 void RepetitionHistory::clear() {
 
     hashes.clear();
@@ -147,7 +161,7 @@ bool isStalemate(const Position& position) {
 
 
 // ============================================================
-// INSUFFICIENT MATERIAL
+// INSUFFICIENT MATERIAL / DEAD POSITION
 // ============================================================
 
 bool isInsufficientMaterial(const Position& position) {

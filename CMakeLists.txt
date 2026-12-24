@@ -63,6 +63,7 @@ add_executable(knightfall
     src/core/game_state.cpp
     src/core/evaluation.cpp
     src/core/search.cpp
+    src/core/transposition_table.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -500,6 +501,7 @@ add_executable(test_search
     src/core/draw.cpp
     src/core/evaluation.cpp
     src/core/search.cpp
+    src/core/transposition_table.cpp
 )
 
 target_include_directories(test_search PRIVATE
@@ -531,6 +533,7 @@ add_executable(benchmark_search
     src/core/draw.cpp
     src/core/evaluation.cpp
     src/core/search.cpp
+    src/core/transposition_table.cpp
 )
 
 target_include_directories(benchmark_search PRIVATE
@@ -539,4 +542,29 @@ target_include_directories(benchmark_search PRIVATE
 
 target_compile_options(benchmark_search PRIVATE
     ${KNIGHTFALL_WARNINGS}
+)
+
+
+# ============================================================
+# Transposition Table Tests
+# ============================================================
+
+add_executable(test_transposition_table
+    tests/test_transposition_table.cpp
+    src/core/transposition_table.cpp
+)
+
+target_include_directories(test_transposition_table PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(test_transposition_table PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(test_transposition_table)
+
+add_test(
+    NAME TranspositionTableTests
+    COMMAND test_transposition_table
 )
