@@ -7,6 +7,7 @@
 #include "core/transposition_table.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -19,6 +20,10 @@ namespace {
 inline constexpr int MAX_SEARCH_PLY = 128;
 inline constexpr int MAX_QUIESCENCE_PLY = 32;
 inline constexpr int MAX_HISTORY_SCORE = 16'384;
+
+// Late Move Reductions (LMR) tuning.
+inline constexpr int LMR_MIN_DEPTH = 3;
+inline constexpr std::size_t LMR_MIN_MOVE_INDEX = 3;
 
 struct SearchContext {
 
@@ -550,6 +555,7 @@ int negamax(
     // --------------------------------------------------------
 
     bool firstMove = true;
+    std::size_t moveIndex = 0;
 
     for (const Move& move : legalMoves) {
 
@@ -566,7 +572,8 @@ int negamax(
 
         if (firstMove) {
 
-            // The first move is searched with the full window.
+            // The principal move always receives a full-depth,
+            // full-window search. LMR is only for later moves.
             score = -negamax(
                 position,
                 history,
@@ -579,20 +586,83 @@ int negamax(
 
         } else {
 
-            // Later moves first receive a null-window search.
-            // This tests whether the move can improve alpha.
-            score = -negamax(
-                position,
-                history,
-                depth - 1,
-                -alpha - 1,
-                -alpha,
-                ply + 1,
-                context
-            );
+            // Do not reduce moves that have useful ordering signals:
+            // captures, promotions, the TT move, or either killer.
+            bool isKiller = false;
 
-            // A move that appears to beat alpha is verified with
-            // a full-window search unless it already fails high.
+            if (ply >= 0 && ply < MAX_SEARCH_PLY) {
+                const auto& killers = context.killerMoves[ply];
+
+                isKiller =
+                    (killers[0].has_value() && *killers[0] == move) ||
+                    (killers[1].has_value() && *killers[1] == move);
+            }
+
+            const bool canReduce =
+                depth >= LMR_MIN_DEPTH &&
+                moveIndex >= LMR_MIN_MOVE_INDEX &&
+                !inCheck &&
+                !move.isCapture() &&
+                !move.isPromotion() &&
+                !isKiller &&
+                !(ttMove.has_value() && *ttMove == move);
+
+            if (canReduce) {
+
+                // Reduce late, quiet moves by one ply. At greater
+                // depth and later move indices, reduce by two plies.
+                int reduction = 1;
+
+                if (depth >= 6 && moveIndex >= 6) {
+                    reduction = 2;
+                }
+
+                const int reducedDepth =
+                    std::max(0, depth - 1 - reduction);
+
+                // First test the late move at reduced depth with
+                // a null window.
+                score = -negamax(
+                    position,
+                    history,
+                    reducedDepth,
+                    -alpha - 1,
+                    -alpha,
+                    ply + 1,
+                    context
+                );
+
+                // If it beats alpha, verify it at the full depth
+                // before accepting the result.
+                if (score > alpha) {
+                    score = -negamax(
+                        position,
+                        history,
+                        depth - 1,
+                        -alpha - 1,
+                        -alpha,
+                        ply + 1,
+                        context
+                    );
+                }
+
+            } else {
+
+                // Non-reduced later moves receive the usual
+                // full-depth null-window PVS search.
+                score = -negamax(
+                    position,
+                    history,
+                    depth - 1,
+                    -alpha - 1,
+                    -alpha,
+                    ply + 1,
+                    context
+                );
+            }
+
+            // A move that beats alpha is verified with a full
+            // window unless it already causes a beta cutoff.
             if (score > alpha && score < beta) {
 
                 score = -negamax(
@@ -608,6 +678,7 @@ int negamax(
         }
 
         firstMove = false;
+        ++moveIndex;
 
         history.pop();
 

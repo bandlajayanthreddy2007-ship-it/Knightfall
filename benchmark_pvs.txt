@@ -1,0 +1,138 @@
+
+========== KNIGHTFALL SEARCH BENCHMARK ==========
+Warm-up runs: 1
+Measured runs: 5
+
+============================================
+Position: Starting Position
+============================================
+
+Depth:             2
+Best move:         b1c3
+Score:             0
+Nodes/search:      107
+Median time:       2.120 ms
+Median NPS:        50461
+Runs consistent:   YES
+
+Depth:             3
+Best move:         b1c3
+Score:             38
+Nodes/search:      634
+Median time:       5.285 ms
+Median NPS:        119958
+Runs consistent:   YES
+
+Depth:             4
+Best move:         b1c3
+Score:             0
+Nodes/search:      2196
+Median time:       17.413 ms
+Median NPS:        126115
+Runs consistent:   YES
+
+Depth:             5
+Best move:         b1c3
+Score:             15
+Nodes/search:      12621
+Median time:       115.141 ms
+Median NPS:        109614
+Runs consistent:   YES
+
+Depth:             6
+Best move:         b1c3
+Score:             0
+Nodes/search:      53919
+Median time:       385.417 ms
+Median NPS:        139898
+Runs consistent:   YES
+
+============================================
+Position: Capture Position
+============================================
+
+Depth:             2
+Best move:         h1h8
+Score:             724
+Nodes/search:      180
+Median time:       2.916 ms
+Median NPS:        61736
+Runs consistent:   YES
+
+Depth:             3
+Best move:         e4d5
+Score:             743
+Nodes/search:      447
+Median time:       2.826 ms
+Median NPS:        158174
+Runs consistent:   YES
+
+Depth:             4
+Best move:         e4d5
+Score:             740
+Nodes/search:      806
+Median time:       4.338 ms
+Median NPS:        185785
+Runs consistent:   YES
+
+Depth:             5
+Best move:         e4d5
+Score:             741
+Nodes/search:      2405
+Median time:       9.133 ms
+Median NPS:        263338
+Runs consistent:   YES
+
+Depth:             6
+Best move:         e4d5
+Score:             723
+Nodes/search:      7145
+Median time:       23.592 ms
+Median NPS:        302854
+Runs consistent:   YES
+
+============================================
+Position: Promotion Position
+============================================
+
+Depth:             2
+Best move:         a7a8q
+Score:             936
+Nodes/search:      58
+Median time:       1.615 ms
+Median NPS:        35918
+Runs consistent:   YES
+
+Depth:             3
+Best move:         a7a8q
+Score:             958
+Nodes/search:      279
+Median time:       1.920 ms
+Median NPS:        145313
+Runs consistent:   YES
+
+Depth:             4
+Best move:         a7a8q
+Score:             942
+Nodes/search:      704
+Median time:       2.991 ms
+Median NPS:        235341
+Runs consistent:   YES
+
+Depth:             5
+Best move:         a7a8q
+Score:             959
+Nodes/search:      4389
+Median time:       9.944 ms
+Median NPS:        441350
+Runs consistent:   YES
+
+Depth:             6
+Best move:         a7a8q
+Score:             949
+Nodes/search:      14640
+Median time:       31.821 ms
+Median NPS:        460068
+Runs consistent:   YES
+
+Benchmark completed.
