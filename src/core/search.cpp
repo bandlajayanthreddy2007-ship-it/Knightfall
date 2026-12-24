@@ -563,6 +563,11 @@ int negamax(
 
         makeMove(position, move, undo);
 
+        // After the move, sideToMove is the opponent.
+        // Never reduce a move that gives check.
+        const bool givesCheck =
+            isKingInCheck(position, position.sideToMove);
+
         const bool irreversible =
             isIrreversibleForRepetition(undo, position);
 
@@ -602,6 +607,7 @@ int negamax(
                 depth >= LMR_MIN_DEPTH &&
                 moveIndex >= LMR_MIN_MOVE_INDEX &&
                 !inCheck &&
+                !givesCheck &&
                 !move.isCapture() &&
                 !move.isPromotion() &&
                 !isKiller &&

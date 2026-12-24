@@ -379,6 +379,140 @@ void testQuiescencePreservesPositionAfterSearch() {
           "Tactical search preserves final history hash");
 }
 
+
+// ============================================================
+// Late Move Reduction (LMR) Regression Tests
+// ============================================================
+
+// This is a black-box tactical regression test. It does not inspect
+// the private reduction counter; it verifies that enabling LMR does
+// not lose a straightforward mate-in-one in a deeper search.
+void testLMRPreservesMateInOne() {
+
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult result =
+        searchBestMove(position, history, 4);
+
+    check(result.validHistory,
+          "LMR mate regression accepts valid history");
+
+    check(result.bestMove.has_value(),
+          "LMR mate regression returns a mating move");
+
+    check(result.score >= SEARCH_MATE_SCORE - 1,
+          "LMR search preserves mate-in-one score");
+
+    if (result.bestMove.has_value()) {
+        UndoInfo undo;
+        makeMove(position, *result.bestMove, undo);
+
+        const std::vector<Move> opponentMoves =
+            generateLegalMoves(position);
+
+        const bool opponentInCheck =
+            isKingInCheck(position, position.sideToMove);
+
+        check(
+            opponentMoves.empty() && opponentInCheck,
+            "LMR search's returned move is checkmate"
+        );
+
+        unmakeMove(position, *result.bestMove, undo);
+    }
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "LMR mate search restores root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "LMR mate search restores root board");
+
+    check(history.size() == originalHistorySize,
+          "LMR mate search restores repetition history");
+}
+
+
+// Exercise a deeper search where LMR can become eligible for later
+// quiet moves. Verify deterministic output and complete state
+// restoration. This checks externally observable behaviour, not the
+// exact number of reductions performed internally.
+void testLMRDeepSearchIsStableAndRestoresState() {
+
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult first =
+        searchBestMove(position, history, 5);
+
+    check(first.validHistory,
+          "LMR deep search accepts valid history");
+
+    check(first.bestMove.has_value(),
+          "LMR deep search returns a move");
+
+    check(first.nodesSearched > 0,
+          "LMR deep search visits nodes");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "LMR deep search restores root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "LMR deep search restores root board");
+
+    check(position.sideToMove == originalPosition.sideToMove,
+          "LMR deep search restores side to move");
+
+    check(history.size() == originalHistorySize,
+          "LMR deep search restores history size");
+
+    check(history.endsWith(position.zobristHash),
+          "LMR deep search preserves root history hash");
+
+    const SearchResult second =
+        searchBestMove(position, history, 5);
+
+    check(second.validHistory,
+          "Repeated LMR deep search accepts valid history");
+
+    check(first.bestMove.has_value() == second.bestMove.has_value(),
+          "Repeated LMR searches agree on best-move availability");
+
+    if (first.bestMove.has_value() && second.bestMove.has_value()) {
+        check(*first.bestMove == *second.bestMove,
+              "Repeated LMR searches return the same best move");
+    }
+
+    check(first.score == second.score,
+          "Repeated LMR searches return the same score");
+
+    check(first.nodesSearched == second.nodesSearched,
+          "Repeated LMR searches visit the same number of nodes");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Repeated LMR search restores root hash");
+
+    check(history.size() == originalHistorySize,
+          "Repeated LMR search restores history size");
+}
+
 } // namespace
 
 
@@ -397,6 +531,9 @@ int main() {
 
     testQuiescenceFindsMateAtHorizon();
     testQuiescencePreservesPositionAfterSearch();
+
+    testLMRPreservesMateInOne();
+    testLMRDeepSearchIsStableAndRestoresState();
 
     if (failures != 0) {
 
