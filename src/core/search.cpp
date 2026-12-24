@@ -31,6 +31,9 @@ inline constexpr std::size_t LMR_MIN_MOVE_INDEX = 3;
 struct SearchContext {
 
     std::uint64_t nodes = 0;
+    std::uint64_t ttProbes = 0;
+    std::uint64_t ttHits = 0;
+    std::uint64_t ttScoreCutoffs = 0;
 
     TranspositionTable transpositionTable{16};
 
@@ -546,6 +549,8 @@ int negamax(
     // TT Probe
     // --------------------------------------------------------
 
+    ++context.ttProbes;
+
     const TTEntry* ttEntry =
         context.transpositionTable.probe(position.zobristHash);
 
@@ -553,6 +558,7 @@ int negamax(
 
     if (ttEntry != nullptr) {
 
+        ++context.ttHits;
         ttMove = ttEntry->bestMove;
 
         const bool scoreReusable =
@@ -571,16 +577,19 @@ int negamax(
                 scoreFromTT(ttEntry->score, ply);
 
             if (ttEntry->bound == BoundType::EXACT) {
+                ++context.ttScoreCutoffs;
                 return ttScore;
             }
 
             if (ttEntry->bound == BoundType::LOWERBOUND &&
                 ttScore >= beta) {
+                ++context.ttScoreCutoffs;
                 return ttScore;
             }
 
             if (ttEntry->bound == BoundType::UPPERBOUND &&
                 ttScore <= alpha) {
+                ++context.ttScoreCutoffs;
                 return ttScore;
             }
         }
@@ -970,6 +979,9 @@ SearchResult searchBestMove(
     }
 
     result.nodesSearched = context.nodes;
+    result.ttProbes = context.ttProbes;
+    result.ttHits = context.ttHits;
+    result.ttScoreCutoffs = context.ttScoreCutoffs;
 
     return result;
 }

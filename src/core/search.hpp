@@ -16,6 +16,12 @@ struct SearchResult {
     std::optional<Move> bestMove;
     int score = 0;
     std::uint64_t nodesSearched = 0;
+
+    // Transposition-table instrumentation for search diagnostics/tests.
+    std::uint64_t ttProbes = 0;
+    std::uint64_t ttHits = 0;
+    std::uint64_t ttScoreCutoffs = 0;
+
     bool validHistory = false;
     bool drawClaimAvailable = false;
 };

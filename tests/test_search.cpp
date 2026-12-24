@@ -922,6 +922,37 @@ void testTTScoreReuseEligibility() {
     );
 }
 
+
+void testSearchReportsRealTTActivity() {
+
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult result =
+        searchBestMove(position, history, 5);
+
+    check(result.validHistory,
+          "TT instrumentation search accepts valid history");
+
+    check(result.ttProbes > 0,
+          "Search performs real transposition-table probes");
+
+    check(result.ttHits > 0,
+          "Search records at least one real transposition-table hit");
+
+    check(result.ttScoreCutoffs > 0,
+          "Search reuses a stored TT score to cut off a search");
+
+    check(result.ttScoreCutoffs <= result.ttHits,
+          "TT score cutoffs never exceed TT hits");
+
+    check(history.endsWith(position.zobristHash),
+          "TT instrumentation search restores root position/history");
+}
+
 } // namespace
 
 
@@ -953,6 +984,7 @@ int main() {
     testSearchPreservesThreefoldDrawClaim();
     testSearchPreservesFiftyMoveDrawClaim();
     testTTScoreReuseEligibility();
+    testSearchReportsRealTTActivity();
 
     if (failures != 0) {
 
