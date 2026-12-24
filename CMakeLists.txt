@@ -503,7 +503,8 @@ add_executable(test_search
     src/core/evaluation.cpp
     src/core/search.cpp
     src/core/transposition_table.cpp
-)
+
+    src/core/see.cpp)
 
 target_include_directories(test_search PRIVATE
     ${PROJECT_SOURCE_DIR}/src
@@ -535,7 +536,8 @@ add_executable(benchmark_search
     src/core/evaluation.cpp
     src/core/search.cpp
     src/core/transposition_table.cpp
-)
+
+    src/core/see.cpp)
 
 target_include_directories(benchmark_search PRIVATE
     ${PROJECT_SOURCE_DIR}/src
@@ -582,6 +584,7 @@ add_executable(test_see
     src/core/move.cpp
     src/core/see.cpp
 )
+
 target_include_directories(test_see PRIVATE
     ${PROJECT_SOURCE_DIR}/src
 )

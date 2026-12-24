@@ -2,6 +2,7 @@
 
 #include "core/draw.hpp"
 #include "core/evaluation.hpp"
+#include "core/see.hpp"
 #include "core/makemove.hpp"
 #include "core/movegen.hpp"
 #include "core/transposition_table.hpp"
@@ -11,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <tuple>
 #include <vector>
 
 namespace knightfall {
@@ -190,78 +192,92 @@ void updateHistoryScore(
 // Combined Move Ordering
 // ============================================================
 
-int moveOrderingScore(
+struct MoveOrderingKey {
+    int priority = 0;
+    int primary = 0;
+    int secondary = 0;
+
+    bool operator>(const MoveOrderingKey& other) const {
+        if (priority != other.priority) {
+            return priority > other.priority;
+        }
+        if (primary != other.primary) {
+            return primary > other.primary;
+        }
+        return secondary > other.secondary;
+    }
+};
+
+MoveOrderingKey moveOrderingKey(
     const Position& position,
     const Move& move,
     const SearchContext& context,
     int ply,
     const std::optional<Move>& ttMove
 ) {
-
-    int score = 0;
-
-    // Transposition-table move receives highest priority.
+    // Explicit priority bands prevent one heuristic from accidentally
+    // overpowering another category.
     if (ttMove.has_value() && *ttMove == move) {
-        score += 30'000;
+        return {6, 0, 0};
     }
 
-    // MVV-LVA capture ordering.
-    if (move.isCapture()) {
+    if (move.isPromotion()) {
+        // Promotion moves are always searched before ordinary captures.
+        return {
+            5,
+            pieceOrderingValue(move.promotion),
+            move.isCapture()
+                ? staticExchangeEvaluation(position, move)
+                : 0
+        };
+    }
 
+    if (move.isCapture()) {
         Piece victim = Piece::NONE;
 
         if (move.flag == MoveFlag::EN_PASSANT) {
-
             victim = position.sideToMove == Color::WHITE
                 ? Piece::B_PAWN
                 : Piece::W_PAWN;
-
         } else {
-
             victim = pieceAt(position, move.to);
         }
 
         const Piece attacker = pieceAt(position, move.from);
 
-        if (isValidPiece(victim) && isValidPiece(attacker)) {
-
-            score += 10'000
-                + 10 * pieceOrderingValue(typeOf(victim))
-                - pieceOrderingValue(typeOf(attacker));
+        if (!isValidPiece(victim) || !isValidPiece(attacker)) {
+            return {4, -SEARCH_INFINITY, 0};
         }
+
+        const int seeScore =
+            staticExchangeEvaluation(position, move);
+
+        const int mvvLvaScore =
+            10 * pieceOrderingValue(typeOf(victim))
+            - pieceOrderingValue(typeOf(attacker));
+
+        // SEE is the primary capture key; MVV-LVA only breaks ties.
+        return {4, seeScore, mvvLvaScore};
     }
 
-    // Promotions.
-    if (move.isPromotion()) {
-        score += 20'000 + pieceOrderingValue(move.promotion);
-    }
-
-    // Killer moves.
-    if (!move.isCapture() &&
-        !move.isPromotion() &&
-        ply >= 0 &&
-        ply < MAX_SEARCH_PLY) {
-
+    if (ply >= 0 && ply < MAX_SEARCH_PLY) {
         const auto& killers = context.killerMoves[ply];
 
         if (killers[0].has_value() && *killers[0] == move) {
-            score += 5'000;
+            return {3, 2, 0};
+        }
 
-        } else if (
-            killers[1].has_value() && *killers[1] == move
-        ) {
-            score += 4'000;
+        if (killers[1].has_value() && *killers[1] == move) {
+            return {3, 1, 0};
         }
     }
 
-    // History heuristic.
-    if (!move.isCapture() && !move.isPromotion()) {
-        score += getHistoryScore(position, move, context) / 16;
-    }
-
-    return score;
+    return {
+        2,
+        getHistoryScore(position, move, context),
+        0
+    };
 }
-
 
 void orderMoves(
     const Position& position,
@@ -270,21 +286,35 @@ void orderMoves(
     int ply,
     const std::optional<Move>& ttMove = std::nullopt
 ) {
+    struct ScoredMove {
+        Move move;
+        MoveOrderingKey key;
+    };
+
+    std::vector<ScoredMove> scoredMoves;
+    scoredMoves.reserve(moves.size());
+
+    // Compute each move's ordering key exactly once. In particular,
+    // SEE is no longer recalculated by repeated sort comparisons.
+    for (const Move& move : moves) {
+        scoredMoves.push_back({
+            move,
+            moveOrderingKey(position, move, context, ply, ttMove)
+        });
+    }
 
     std::stable_sort(
-        moves.begin(),
-        moves.end(),
-        [&](const Move& a, const Move& b) {
-
-            return moveOrderingScore(
-                position, a, context, ply, ttMove
-            ) > moveOrderingScore(
-                position, b, context, ply, ttMove
-            );
+        scoredMoves.begin(),
+        scoredMoves.end(),
+        [](const ScoredMove& a, const ScoredMove& b) {
+            return a.key > b.key;
         }
     );
-}
 
+    for (std::size_t i = 0; i < moves.size(); ++i) {
+        moves[i] = scoredMoves[i].move;
+    }
+}
 
 // ============================================================
 // Quiescence Search

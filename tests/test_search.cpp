@@ -1,4 +1,3 @@
-
 #include "core/search.hpp"
 
 #include "core/fen.hpp"
@@ -513,6 +512,150 @@ void testLMRDeepSearchIsStableAndRestoresState() {
           "Repeated LMR search restores history size");
 }
 
+
+// ============================================================
+// Move Ordering Regression Tests
+// ============================================================
+
+void testSearchFindsHighValueCapture() {
+
+    Position position;
+
+    // White's rook can capture Black's queen on a8.
+    if (!loadPosition(
+            position,
+            "q6k/8/8/8/8/8/8/R5K1 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const SearchResult result =
+        searchBestMove(position, history, 2);
+
+    check(result.validHistory,
+          "Capture-ordering test accepts valid history");
+
+    check(result.bestMove.has_value(),
+          "Capture-ordering test returns a move");
+
+    if (result.bestMove.has_value()) {
+        check(result.bestMove->isCapture(),
+              "Search selects a capture in the queen-winning position");
+    }
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Capture search restores the root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Capture search restores the root board");
+
+    check(history.size() == 1 &&
+          history.endsWith(position.zobristHash),
+          "Capture search restores repetition history");
+}
+
+
+void testSearchPromotesPawn() {
+
+    Position position;
+
+    // White's pawn on a7 can promote to deliver checkmate.
+    // The white king on g6 protects the promotion square.
+    if (!loadPosition(
+            position,
+            "7k/P7/6K1/8/8/8/8/8 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const SearchResult result =
+        searchBestMove(position, history, 2);
+
+    check(result.validHistory,
+          "Promotion-ordering test accepts valid history");
+
+    check(result.bestMove.has_value(),
+          "Promotion-ordering test returns a move");
+
+    if (result.bestMove.has_value()) {
+
+        check(result.bestMove->isPromotion(),
+              "Search selects a promotion that delivers mate");
+
+        check(result.bestMove->promotion == PieceType::QUEEN,
+              "Search prefers queen promotion");
+
+        UndoInfo undo;
+        makeMove(position, *result.bestMove, undo);
+
+        const std::vector<Move> opponentMoves =
+            generateLegalMoves(position);
+
+        const bool opponentInCheck =
+            isKingInCheck(position, position.sideToMove);
+
+        check(
+            opponentMoves.empty() && opponentInCheck,
+            "Promotion delivers checkmate"
+        );
+
+        unmakeMove(position, *result.bestMove, undo);
+    }
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Promotion search restores the root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Promotion search restores the root board");
+
+    check(history.size() == 1 &&
+          history.endsWith(position.zobristHash),
+          "Promotion search restores repetition history");
+}
+
+
+void testMoveOrderingSearchIsDeterministic() {
+
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const SearchResult first =
+        searchBestMove(position, history, 4);
+
+    const SearchResult second =
+        searchBestMove(position, history, 4);
+
+    check(first.validHistory && second.validHistory,
+          "Repeated ordering searches accept valid history");
+
+    check(first.bestMove.has_value() && second.bestMove.has_value(),
+          "Repeated ordering searches both return a move");
+
+    if (first.bestMove.has_value() && second.bestMove.has_value()) {
+        check(*first.bestMove == *second.bestMove,
+              "Repeated searches return the same best move");
+    }
+
+    check(first.score == second.score,
+          "Repeated searches return the same score");
+
+    check(first.nodesSearched == second.nodesSearched,
+          "Repeated searches visit the same number of nodes");
+
+    check(history.size() == 1 &&
+          history.endsWith(position.zobristHash),
+          "Repeated searches leave the root position and history unchanged");
+}
+
 } // namespace
 
 
@@ -534,6 +677,10 @@ int main() {
 
     testLMRPreservesMateInOne();
     testLMRDeepSearchIsStableAndRestoresState();
+
+    testSearchFindsHighValueCapture();
+    testSearchPromotesPawn();
+    testMoveOrderingSearchIsDeterministic();
 
     if (failures != 0) {
 
