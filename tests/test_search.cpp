@@ -5,6 +5,7 @@
 #include "core/movegen.hpp"
 #include "core/zobrist.hpp"
 #include "core/tt_reuse.hpp"
+#include "core/tt_bounds.hpp"
 
 #include <cstdlib>
 #include <cstdint>
@@ -923,6 +924,50 @@ void testTTScoreReuseEligibility() {
 }
 
 
+void testTTBoundCutoffRules() {
+
+    using knightfall::detail::canCutoffWithTTBound;
+
+    constexpr int alpha = 40;
+    constexpr int beta = 60;
+
+    check(
+        canCutoffWithTTBound(BoundType::EXACT, 10, alpha, beta),
+        "EXACT TT bound always permits score reuse"
+    );
+
+    check(
+        canCutoffWithTTBound(BoundType::LOWERBOUND, beta, alpha, beta),
+        "LOWERBOUND cuts off when TT score equals beta"
+    );
+
+    check(
+        canCutoffWithTTBound(BoundType::LOWERBOUND, 75, alpha, beta),
+        "LOWERBOUND cuts off when TT score exceeds beta"
+    );
+
+    check(
+        !canCutoffWithTTBound(BoundType::LOWERBOUND, beta - 1, alpha, beta),
+        "LOWERBOUND does not cut off below beta"
+    );
+
+    check(
+        canCutoffWithTTBound(BoundType::UPPERBOUND, alpha, alpha, beta),
+        "UPPERBOUND cuts off when TT score equals alpha"
+    );
+
+    check(
+        canCutoffWithTTBound(BoundType::UPPERBOUND, 25, alpha, beta),
+        "UPPERBOUND cuts off when TT score is below alpha"
+    );
+
+    check(
+        !canCutoffWithTTBound(BoundType::UPPERBOUND, alpha + 1, alpha, beta),
+        "UPPERBOUND does not cut off above alpha"
+    );
+}
+
+
 void testSearchReportsRealTTActivity() {
 
     Position position;
@@ -984,6 +1029,7 @@ int main() {
     testSearchPreservesThreefoldDrawClaim();
     testSearchPreservesFiftyMoveDrawClaim();
     testTTScoreReuseEligibility();
+    testTTBoundCutoffRules();
     testSearchReportsRealTTActivity();
 
     if (failures != 0) {

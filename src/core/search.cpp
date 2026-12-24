@@ -7,6 +7,7 @@
 #include "core/movegen.hpp"
 #include "core/transposition_table.hpp"
 #include "core/tt_reuse.hpp"
+#include "core/tt_bounds.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -576,19 +577,12 @@ int negamax(
             const int ttScore =
                 scoreFromTT(ttEntry->score, ply);
 
-            if (ttEntry->bound == BoundType::EXACT) {
-                ++context.ttScoreCutoffs;
-                return ttScore;
-            }
-
-            if (ttEntry->bound == BoundType::LOWERBOUND &&
-                ttScore >= beta) {
-                ++context.ttScoreCutoffs;
-                return ttScore;
-            }
-
-            if (ttEntry->bound == BoundType::UPPERBOUND &&
-                ttScore <= alpha) {
+            if (detail::canCutoffWithTTBound(
+                    ttEntry->bound,
+                    ttScore,
+                    alpha,
+                    beta
+                )) {
                 ++context.ttScoreCutoffs;
                 return ttScore;
             }
