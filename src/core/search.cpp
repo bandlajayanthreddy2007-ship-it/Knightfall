@@ -1,4 +1,3 @@
-
 #include "core/search.hpp"
 
 #include "core/draw.hpp"
@@ -550,6 +549,8 @@ int negamax(
     // Alpha-Beta Move Search
     // --------------------------------------------------------
 
+    bool firstMove = true;
+
     for (const Move& move : legalMoves) {
 
         UndoInfo undo;
@@ -561,15 +562,52 @@ int negamax(
 
         history.push(position.zobristHash, irreversible);
 
-        const int score = -negamax(
-            position,
-            history,
-            depth - 1,
-            -beta,
-            -alpha,
-            ply + 1,
-            context
-        );
+        int score = 0;
+
+        if (firstMove) {
+
+            // The first move is searched with the full window.
+            score = -negamax(
+                position,
+                history,
+                depth - 1,
+                -beta,
+                -alpha,
+                ply + 1,
+                context
+            );
+
+        } else {
+
+            // Later moves first receive a null-window search.
+            // This tests whether the move can improve alpha.
+            score = -negamax(
+                position,
+                history,
+                depth - 1,
+                -alpha - 1,
+                -alpha,
+                ply + 1,
+                context
+            );
+
+            // A move that appears to beat alpha is verified with
+            // a full-window search unless it already fails high.
+            if (score > alpha && score < beta) {
+
+                score = -negamax(
+                    position,
+                    history,
+                    depth - 1,
+                    -beta,
+                    -alpha,
+                    ply + 1,
+                    context
+                );
+            }
+        }
+
+        firstMove = false;
 
         history.pop();
 
@@ -722,6 +760,8 @@ SearchResult searchBestMove(
 
         std::optional<Move> iterationBestMove = std::nullopt;
 
+        bool firstMove = true;
+
         for (const Move& move : legalMoves) {
 
             UndoInfo undo;
@@ -733,15 +773,51 @@ SearchResult searchBestMove(
 
             history.push(position.zobristHash, irreversible);
 
-            const int score = -negamax(
-                position,
-                history,
-                currentDepth - 1,
-                -beta,
-                -alpha,
-                1,
-                context
-            );
+            int score = 0;
+
+            if (firstMove) {
+
+                // Search the first root move with the full window.
+                score = -negamax(
+                    position,
+                    history,
+                    currentDepth - 1,
+                    -beta,
+                    -alpha,
+                    1,
+                    context
+                );
+
+            } else {
+
+                // Test later root moves with a null window first.
+                score = -negamax(
+                    position,
+                    history,
+                    currentDepth - 1,
+                    -alpha - 1,
+                    -alpha,
+                    1,
+                    context
+                );
+
+                // Re-search any move that improves alpha using
+                // the full window to obtain its accurate score.
+                if (score > alpha && score < beta) {
+
+                    score = -negamax(
+                        position,
+                        history,
+                        currentDepth - 1,
+                        -beta,
+                        -alpha,
+                        1,
+                        context
+                    );
+                }
+            }
+
+            firstMove = false;
 
             history.pop();
 
