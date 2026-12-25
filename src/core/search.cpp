@@ -35,8 +35,19 @@ struct SearchContext {
     std::uint64_t ttProbes = 0;
     std::uint64_t ttHits = 0;
     std::uint64_t ttScoreCutoffs = 0;
+    std::uint64_t lmrAttempts = 0;
+    std::uint64_t lmrOnePlyReductions = 0;
+    std::uint64_t lmrTwoPlyReductions = 0;
+    std::uint64_t lmrFailLows = 0;
+    std::uint64_t lmrReductions = 0;
+    std::uint64_t lmrResearches = 0;
 
     TranspositionTable transpositionTable{16};
+    bool useTranspositionTable = true;
+    bool useTTScoreCutoffs = true;
+    bool useTTMoveOrdering = true;
+    bool useLMR = true;
+    LMRPolicy lmrPolicy = LMRPolicy::CURRENT;
 
     std::array<
         std::array<std::optional<Move>, 2>,
@@ -550,41 +561,47 @@ int negamax(
     // TT Probe
     // --------------------------------------------------------
 
-    ++context.ttProbes;
-
-    const TTEntry* ttEntry =
-        context.transpositionTable.probe(position.zobristHash);
-
     std::optional<Move> ttMove = std::nullopt;
 
-    if (ttEntry != nullptr) {
+    if (context.useTranspositionTable) {
 
-        ++context.ttHits;
-        ttMove = ttEntry->bestMove;
+        ++context.ttProbes;
 
-        const bool scoreReusable =
-            detail::canReuseTTScore(
-                history.isAtReversibleBoundary(),
-                claimAvailable,
-                ttEntry->halfmoveClock,
-                position.halfmoveClock,
-                ttEntry->depth,
-                depth
-            );
+        const TTEntry* ttEntry =
+            context.transpositionTable.probe(position.zobristHash);
 
-        if (scoreReusable) {
+        if (ttEntry != nullptr) {
 
-            const int ttScore =
-                scoreFromTT(ttEntry->score, ply);
+            ++context.ttHits;
 
-            if (detail::canCutoffWithTTBound(
-                    ttEntry->bound,
-                    ttScore,
-                    alpha,
-                    beta
-                )) {
-                ++context.ttScoreCutoffs;
-                return ttScore;
+            if (context.useTTMoveOrdering) {
+                ttMove = ttEntry->bestMove;
+            }
+
+            const bool scoreReusable =
+                detail::canReuseTTScore(
+                    history.isAtReversibleBoundary(),
+                    claimAvailable,
+                    ttEntry->halfmoveClock,
+                    position.halfmoveClock,
+                    ttEntry->depth,
+                    depth
+                );
+
+            if (context.useTTScoreCutoffs && scoreReusable) {
+
+                const int ttScore =
+                    scoreFromTT(ttEntry->score, ply);
+
+                if (detail::canCutoffWithTTBound(
+                        ttEntry->bound,
+                        ttScore,
+                        alpha,
+                        beta
+                    )) {
+                    ++context.ttScoreCutoffs;
+                    return ttScore;
+                }
             }
         }
     }
@@ -661,9 +678,23 @@ int negamax(
                     (killers[1].has_value() && *killers[1] == move);
             }
 
+            const std::size_t minimumMoveIndex =
+                context.lmrPolicy == LMRPolicy::LATER_MOVES_ONLY
+                    ? LMR_MIN_MOVE_INDEX + 2
+                    : LMR_MIN_MOVE_INDEX;
+
+            const bool lmrActive =
+                context.useLMR &&
+                context.lmrPolicy != LMRPolicy::DISABLED &&
+                depth >= LMR_MIN_DEPTH;
+
+            if (lmrActive) {
+                ++context.lmrAttempts;
+            }
+
             const bool canReduce =
-                depth >= LMR_MIN_DEPTH &&
-                moveIndex >= LMR_MIN_MOVE_INDEX &&
+                lmrActive &&
+                moveIndex >= minimumMoveIndex &&
                 !inCheck &&
                 !givesCheck &&
                 !move.isCapture() &&
@@ -677,9 +708,20 @@ int negamax(
                 // depth and later move indices, reduce by two plies.
                 int reduction = 1;
 
-                if (depth >= 6 && moveIndex >= 6) {
-                    reduction = 2;
+                // CURRENT retains the original adaptive 1/2-ply policy.
+                // ONE_PLY tests whether the deeper reduction is too aggressive.
+                // LATER_MOVES_ONLY uses the original reduction size but delays
+                // eligibility until more moves have been searched.
+                if (context.lmrPolicy == LMRPolicy::CURRENT ||
+                    context.lmrPolicy == LMRPolicy::LATER_MOVES_ONLY) {
+                    if (depth >= 6 && moveIndex >= 6) {
+                        reduction = 2;
+                    }
                 }
+
+                ++context.lmrReductions;
+                ++(reduction == 2 ? context.lmrTwoPlyReductions
+                                  : context.lmrOnePlyReductions);
 
                 const int reducedDepth =
                     std::max(0, depth - 1 - reduction);
@@ -699,6 +741,7 @@ int negamax(
                 // If it beats alpha, verify it at the full depth
                 // before accepting the result.
                 if (score > alpha) {
+                    ++context.lmrResearches;
                     score = -negamax(
                         position,
                         history,
@@ -708,6 +751,8 @@ int negamax(
                         ply + 1,
                         context
                     );
+                } else {
+                    ++context.lmrFailLows;
                 }
 
             } else {
@@ -782,7 +827,7 @@ int negamax(
         history.isAtReversibleBoundary() &&
         !claimAvailable;
 
-    if (repetitionSafe) {
+    if (context.useTranspositionTable && repetitionSafe) {
 
         BoundType bound = BoundType::EXACT;
 
@@ -819,7 +864,12 @@ int negamax(
 SearchResult searchBestMove(
     Position& position,
     RepetitionHistory& history,
-    int depth
+    int depth,
+    bool useTranspositionTable,
+    bool useTTScoreCutoffs,
+    bool useTTMoveOrdering,
+    bool useLMR,
+    LMRPolicy lmrPolicy
 ) {
 
     SearchResult result;
@@ -835,6 +885,13 @@ SearchResult searchBestMove(
     // the transposition table and move-ordering heuristics retain
     // information gathered by shallower iterations.
     SearchContext context;
+    context.useTranspositionTable = useTranspositionTable;
+    context.useTTScoreCutoffs =
+        useTranspositionTable && useTTScoreCutoffs;
+    context.useTTMoveOrdering =
+        useTranspositionTable && useTTMoveOrdering;
+    context.useLMR = useLMR;
+    context.lmrPolicy = lmrPolicy;
 
     std::vector<Move> legalMoves =
         generateLegalMoves(position);
@@ -976,6 +1033,12 @@ SearchResult searchBestMove(
     result.ttProbes = context.ttProbes;
     result.ttHits = context.ttHits;
     result.ttScoreCutoffs = context.ttScoreCutoffs;
+    result.lmrAttempts = context.lmrAttempts;
+    result.lmrOnePlyReductions = context.lmrOnePlyReductions;
+    result.lmrTwoPlyReductions = context.lmrTwoPlyReductions;
+    result.lmrFailLows = context.lmrFailLows;
+    result.lmrReductions = context.lmrReductions;
+    result.lmrResearches = context.lmrResearches;
 
     return result;
 }
