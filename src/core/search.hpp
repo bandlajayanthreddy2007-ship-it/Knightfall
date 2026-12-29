@@ -3,6 +3,7 @@
 #include "core/draw.hpp"
 #include "core/move.hpp"
 #include "core/position.hpp"
+#include "core/eval_params.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -52,7 +53,8 @@ SearchResult searchBestMove(
     bool useTTScoreCutoffs = true,
     bool useTTMoveOrdering = true,
     bool useLMR = true,
-    LMRPolicy lmrPolicy = LMRPolicy::CURRENT
+    LMRPolicy lmrPolicy = LMRPolicy::CURRENT,
+    const EvalParams& evalParams = EvalParams{}
 );
 
 } // namespace knightfall

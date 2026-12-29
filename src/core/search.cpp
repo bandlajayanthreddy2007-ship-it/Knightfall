@@ -42,6 +42,10 @@ struct SearchContext {
     std::uint64_t lmrReductions = 0;
     std::uint64_t lmrResearches = 0;
 
+    // Evaluation parameters are owned by the search context so every
+    // static evaluation in this search uses one consistent parameter set.
+    EvalParams evalParams{};
+
     TranspositionTable transpositionTable{16};
     bool useTranspositionTable = true;
     bool useTTScoreCutoffs = true;
@@ -64,9 +68,12 @@ struct SearchContext {
 };
 
 
-int evaluateForSideToMove(const Position& position) {
+int evaluateForSideToMove(
+    const Position& position,
+    const EvalParams& params
+) {
 
-    const int whiteRelativeScore = evaluatePosition(position);
+    const int whiteRelativeScore = evaluatePosition(position, params);
 
     return position.sideToMove == Color::WHITE
         ? whiteRelativeScore
@@ -382,7 +389,7 @@ int quiescence(
     if (ply >= MAX_SEARCH_PLY) {
 
         const int fallbackScore =
-            evaluateForSideToMove(position);
+            evaluateForSideToMove(position, context.evalParams);
 
         return claimAvailable
             ? std::max(0, fallbackScore)
@@ -399,7 +406,7 @@ int quiescence(
     if (qPly >= MAX_QUIESCENCE_PLY && !inCheck) {
 
         const int fallbackScore =
-            evaluateForSideToMove(position);
+            evaluateForSideToMove(position, context.evalParams);
 
         return claimAvailable
             ? std::max(0, fallbackScore)
@@ -413,7 +420,7 @@ int quiescence(
     if (!inCheck) {
 
         const int standPat =
-            evaluateForSideToMove(position);
+            evaluateForSideToMove(position, context.evalParams);
 
         bestScore = std::max(bestScore, standPat);
 
@@ -869,7 +876,8 @@ SearchResult searchBestMove(
     bool useTTScoreCutoffs,
     bool useTTMoveOrdering,
     bool useLMR,
-    LMRPolicy lmrPolicy
+    LMRPolicy lmrPolicy,
+    const EvalParams& evalParams
 ) {
 
     SearchResult result;
@@ -892,6 +900,7 @@ SearchResult searchBestMove(
         useTranspositionTable && useTTMoveOrdering;
     context.useLMR = useLMR;
     context.lmrPolicy = lmrPolicy;
+    context.evalParams = evalParams;
 
     std::vector<Move> legalMoves =
         generateLegalMoves(position);

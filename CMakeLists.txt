@@ -65,6 +65,14 @@ add_executable(knightfall
     src/core/search.cpp
     src/core/transposition_table.cpp
     src/core/see.cpp
+
+    # Evaluation tuning pipeline
+    src/tuning/pgn.cpp
+    src/tuning/san.cpp
+    src/tuning/replay.cpp
+    src/tuning/dataset.cpp
+    src/tuning/texel.cpp
+    src/tuning/optimizer.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -596,3 +604,102 @@ target_compile_options(test_see PRIVATE
 enable_debug_sanitizers(test_see)
 
 add_test(NAME SEETests COMMAND test_see)
+
+
+# ============================================================
+# Evaluation Tuning Pipeline Tests
+# ============================================================
+
+set(KNIGHTFALL_TUNING_CORE_SOURCES
+    src/core/board.cpp
+    src/core/attacks.cpp
+    src/core/position.cpp
+    src/core/move.cpp
+    src/core/movegen.cpp
+    src/core/makemove.cpp
+    src/core/fen.cpp
+    src/core/zobrist.cpp
+)
+
+function(add_tuning_test target_name test_source)
+    add_executable(${target_name}
+        ${test_source}
+        ${ARGN}
+    )
+
+    target_include_directories(${target_name} PRIVATE
+        ${PROJECT_SOURCE_DIR}/src
+    )
+
+    target_compile_options(${target_name} PRIVATE
+        ${KNIGHTFALL_WARNINGS}
+    )
+
+    enable_debug_sanitizers(${target_name})
+
+    add_test(
+        NAME ${target_name}
+        COMMAND ${target_name}
+    )
+endfunction()
+
+# PGN parser tests
+add_tuning_test(test_pgn
+    tests/test_pgn.cpp
+    src/tuning/pgn.cpp
+)
+
+# SAN resolver tests
+add_tuning_test(test_san
+    tests/test_san.cpp
+    src/tuning/san.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+# PGN replay tests
+add_tuning_test(test_replay
+    tests/test_replay.cpp
+    src/tuning/pgn.cpp
+    src/tuning/san.cpp
+    src/tuning/replay.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+# Dataset extraction tests
+add_tuning_test(test_dataset
+    tests/test_dataset.cpp
+    src/tuning/pgn.cpp
+    src/tuning/san.cpp
+    src/tuning/replay.cpp
+    src/tuning/dataset.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+# Dataset CSV persistence tests
+add_tuning_test(test_dataset_io
+    tests/test_dataset_io.cpp
+    src/tuning/pgn.cpp
+    src/tuning/san.cpp
+    src/tuning/replay.cpp
+    src/tuning/dataset.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+# Texel loss tests
+add_tuning_test(test_texel
+    tests/test_texel.cpp
+    src/tuning/texel.cpp
+    src/tuning/dataset.cpp
+    src/core/evaluation.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+# Coordinate-descent optimizer tests
+add_tuning_test(test_optimizer
+    tests/test_optimizer.cpp
+    src/tuning/optimizer.cpp
+    src/tuning/texel.cpp
+    src/tuning/dataset.cpp
+    src/core/evaluation.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)

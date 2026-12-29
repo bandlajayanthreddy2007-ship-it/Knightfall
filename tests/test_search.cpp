@@ -998,6 +998,104 @@ void testSearchReportsRealTTActivity() {
           "TT instrumentation search restores root position/history");
 }
 
+
+// ============================================================
+// Evaluation-parameter search integration tests
+// ============================================================
+
+void testSearchDefaultEvaluationParametersAreEquivalent() {
+    Position position;
+    position.setStartingPosition();
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult implicitDefaults =
+        searchBestMove(position, history, 3);
+
+    const EvalParams defaultParams{};
+    const SearchResult explicitDefaults =
+        searchBestMove(
+            position, history, 3,
+            true, true, true, true,
+            LMRPolicy::CURRENT, defaultParams);
+
+    check(implicitDefaults.validHistory && explicitDefaults.validHistory,
+          "Default-parameter searches accept valid history");
+
+    check(implicitDefaults.bestMove == explicitDefaults.bestMove,
+          "Explicit default parameters preserve the best move");
+
+    check(implicitDefaults.score == explicitDefaults.score,
+          "Explicit default parameters preserve the search score");
+
+    check(implicitDefaults.nodesSearched == explicitDefaults.nodesSearched,
+          "Explicit default parameters preserve node count");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Default-parameter searches restore root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Default-parameter searches restore root board");
+
+    check(history.size() == originalHistorySize &&
+          history.endsWith(position.zobristHash),
+          "Default-parameter searches restore repetition history");
+}
+
+void testCustomEvaluationParametersReachSearch() {
+    Position position;
+
+    if (!loadPosition(
+            position,
+            "7k/8/8/8/8/8/4P3/K7 w - - 0 1")) {
+        return;
+    }
+
+    RepetitionHistory history;
+    history.push(position.zobristHash);
+
+    const Position originalPosition = position;
+    const std::size_t originalHistorySize = history.size();
+
+    const SearchResult defaultResult =
+        searchBestMove(position, history, 2);
+
+    EvalParams customParams{};
+    customParams.pawnValue = 200;
+
+    const SearchResult customResult =
+        searchBestMove(
+            position, history, 2,
+            true, true, true, true,
+            LMRPolicy::CURRENT, customParams);
+
+    check(defaultResult.validHistory && customResult.validHistory,
+          "Custom-parameter searches accept valid history");
+
+    check(defaultResult.bestMove.has_value() && customResult.bestMove.has_value(),
+          "Custom-parameter searches return legal moves");
+
+    check(customResult.score > defaultResult.score,
+          "Custom pawn value influences the search evaluation");
+
+    check(position.zobristHash == originalPosition.zobristHash,
+          "Custom-parameter search restores root hash");
+
+    check(position.board.pieces == originalPosition.board.pieces,
+          "Custom-parameter search restores root board");
+
+    check(position.sideToMove == originalPosition.sideToMove,
+          "Custom-parameter search restores side to move");
+
+    check(history.size() == originalHistorySize &&
+          history.endsWith(position.zobristHash),
+          "Custom-parameter search restores repetition history");
+}
+
 } // namespace
 
 
@@ -1031,6 +1129,9 @@ int main() {
     testTTScoreReuseEligibility();
     testTTBoundCutoffRules();
     testSearchReportsRealTTActivity();
+
+    testSearchDefaultEvaluationParametersAreEquivalent();
+    testCustomEvaluationParametersReachSearch();
 
     if (failures != 0) {
 

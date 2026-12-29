@@ -10,40 +10,7 @@ namespace knightfall {
 
 namespace {
 
-constexpr int PAWN_VALUE = 100;
-constexpr int KNIGHT_VALUE = 300;
-constexpr int BISHOP_VALUE = 320;
-constexpr int ROOK_VALUE = 500;
-constexpr int QUEEN_VALUE = 900;
-
-constexpr int DOUBLED_PAWN_PENALTY = 15;
-constexpr int ISOLATED_PAWN_PENALTY = 15;
-
-constexpr int BISHOP_PAIR_BONUS = 30;
-constexpr int BAD_BISHOP_PENALTY = 10;
-
-constexpr int OPEN_FILE_BONUS = 20;
-constexpr int SEMI_OPEN_FILE_BONUS = 10;
-constexpr int ROOK_SEVENTH_RANK_BONUS = 15;
-
-constexpr int KNIGHT_MOBILITY_WEIGHT = 4;
-constexpr int BISHOP_MOBILITY_WEIGHT = 3;
-constexpr int ROOK_MOBILITY_WEIGHT = 2;
-constexpr int QUEEN_MOBILITY_WEIGHT = 1;
-
-constexpr int KNIGHT_OUTPOST_BONUS = 20;
-
-// King safety weights.
-constexpr int PAWN_SHIELD_BONUS = 12;
-constexpr int OPEN_KING_FILE_PENALTY = 18;
-constexpr int SEMI_OPEN_KING_FILE_PENALTY = 10;
-constexpr int KING_SIDE_PLACEMENT_BONUS = 12;
-constexpr int PAWN_KING_PRESSURE_WEIGHT = 2;
-constexpr int KNIGHT_KING_PRESSURE_WEIGHT = 4;
-constexpr int BISHOP_KING_PRESSURE_WEIGHT = 3;
-constexpr int ROOK_KING_PRESSURE_WEIGHT = 4;
-constexpr int QUEEN_KING_PRESSURE_WEIGHT = 5;
-constexpr int KING_KING_PRESSURE_WEIGHT = 2;
+const EvalParams DEFAULT_EVAL_PARAMS{};
 
 
 // ============================================================
@@ -69,32 +36,32 @@ int relativeSquare(int square, Color color) {
 // BASIC PIECE POSITION BONUSES
 // ============================================================
 
-int pawnPositionBonus(int square) {
+int pawnPositionBonus(int square, const EvalParams& params) {
     const int rank = square / 8;
     const int file = square % 8;
 
-    const int advancementBonus = rank * 5;
+    const int advancementBonus = rank * params.pawnAdvancementWeight;
 
     const int centralFileBonus =
-        (file >= 2 && file <= 5) ? 10 : 0;
+        (file >= 2 && file <= 5) ? params.pawnCentralFileBonus : 0;
 
     return advancementBonus + centralFileBonus;
 }
 
-int knightPositionBonus(int square) {
-    return (14 - centerDistance(square)) * 4;
+int knightPositionBonus(int square, const EvalParams& params) {
+    return (14 - centerDistance(square)) * params.knightCentralizationWeight;
 }
 
-int bishopPositionBonus(int square) {
-    return (14 - centerDistance(square)) * 2;
+int bishopPositionBonus(int square, const EvalParams& params) {
+    return (14 - centerDistance(square)) * params.bishopCentralizationWeight;
 }
 
-int rookPositionBonus(int square) {
-    return (square / 8) * 2;
+int rookPositionBonus(int square, const EvalParams& params) {
+    return (square / 8) * params.rookAdvancementWeight;
 }
 
-int queenPositionBonus(int square) {
-    return 14 - centerDistance(square);
+int queenPositionBonus(int square, const EvalParams& params) {
+    return (14 - centerDistance(square)) * params.queenCentralizationWeight;
 }
 
 
@@ -138,7 +105,8 @@ bool isPassedPawn(
 
 int evaluatePawnStructure(
     const Board& board,
-    Color color
+    Color color,
+    const EvalParams& params
 ) {
     const int offset =
         color == Color::WHITE ? 0 : 6;
@@ -167,7 +135,7 @@ int evaluatePawnStructure(
         if (pawnsPerFile[file] > 1) {
             score -=
                 (pawnsPerFile[file] - 1) *
-                DOUBLED_PAWN_PENALTY;
+                params.doubledPawnPenalty;
         }
     }
 
@@ -188,11 +156,11 @@ int evaluatePawnStructure(
             file < 7 && pawnsPerFile[file + 1] > 0;
 
         if (!hasLeftNeighbour && !hasRightNeighbour) {
-            score -= ISOLATED_PAWN_PENALTY;
+            score -= params.isolatedPawnPenalty;
         }
 
         if (isPassedPawn(square, enemyPawns, color)) {
-            score += rank * 10;
+            score += rank * params.passedPawnRankBonus;
         }
     }
 
@@ -206,7 +174,8 @@ int evaluatePawnStructure(
 
 int evaluatePiecePositions(
     const Board& board,
-    Color color
+    Color color,
+    const EvalParams& params
 ) {
     const int offset =
         color == Color::WHITE ? 0 : 6;
@@ -225,23 +194,23 @@ int evaluatePiecePositions(
 
             switch (pieceType) {
                 case 0:
-                    score += pawnPositionBonus(relative);
+                    score += pawnPositionBonus(relative, params);
                     break;
 
                 case 1:
-                    score += knightPositionBonus(relative);
+                    score += knightPositionBonus(relative, params);
                     break;
 
                 case 2:
-                    score += bishopPositionBonus(relative);
+                    score += bishopPositionBonus(relative, params);
                     break;
 
                 case 3:
-                    score += rookPositionBonus(relative);
+                    score += rookPositionBonus(relative, params);
                     break;
 
                 case 4:
-                    score += queenPositionBonus(relative);
+                    score += queenPositionBonus(relative, params);
                     break;
 
                 default:
@@ -260,7 +229,8 @@ int evaluatePiecePositions(
 
 int evaluateBishops(
     const Board& board,
-    Color color
+    Color color,
+    const EvalParams& params
 ) {
     const int offset =
         color == Color::WHITE ? 0 : 6;
@@ -273,7 +243,7 @@ int evaluateBishops(
     int score = 0;
 
     if (bishopCount >= 2) {
-        score += BISHOP_PAIR_BONUS;
+        score += params.bishopPairBonus;
     }
 
     Bitboard bishopCopy = bishops;
@@ -305,7 +275,7 @@ int evaluateBishops(
             }
         }
 
-        score -= sameColourPawns * BAD_BISHOP_PENALTY;
+        score -= sameColourPawns * params.badBishopPenalty;
     }
 
     return score;
@@ -318,7 +288,8 @@ int evaluateBishops(
 
 int evaluateRooks(
     const Board& board,
-    Color color
+    Color color,
+    const EvalParams& params
 ) {
     const int offset =
         color == Color::WHITE ? 0 : 6;
@@ -356,14 +327,14 @@ int evaluateRooks(
             (enemyPawns & fileMask) != EMPTY_BB;
 
         if (!hasFriendlyPawn && !hasEnemyPawn) {
-            score += OPEN_FILE_BONUS;
+            score += params.openFileBonus;
         }
         else if (!hasFriendlyPawn && hasEnemyPawn) {
-            score += SEMI_OPEN_FILE_BONUS;
+            score += params.semiOpenFileBonus;
         }
 
         if (rank == 6) {
-            score += ROOK_SEVENTH_RANK_BONUS;
+            score += params.rookSeventhRankBonus;
         }
     }
 
@@ -386,7 +357,8 @@ int countMobility(
 
 int evaluateMobility(
     const Board& board,
-    Color color
+    Color color,
+    const EvalParams& params
 ) {
     const int offset =
         color == Color::WHITE ? 0 : 6;
@@ -411,7 +383,7 @@ int evaluateMobility(
         score += countMobility(
             attacks,
             friendlyOccupancy
-        ) * KNIGHT_MOBILITY_WEIGHT;
+        ) * params.knightMobilityWeight;
     }
 
     // Bishop mobility.
@@ -429,7 +401,7 @@ int evaluateMobility(
         score += countMobility(
             attacks,
             friendlyOccupancy
-        ) * BISHOP_MOBILITY_WEIGHT;
+        ) * params.bishopMobilityWeight;
     }
 
     // Rook mobility.
@@ -447,7 +419,7 @@ int evaluateMobility(
         score += countMobility(
             attacks,
             friendlyOccupancy
-        ) * ROOK_MOBILITY_WEIGHT;
+        ) * params.rookMobilityWeight;
     }
 
     // Queen mobility.
@@ -465,7 +437,7 @@ int evaluateMobility(
         score += countMobility(
             attacks,
             friendlyOccupancy
-        ) * QUEEN_MOBILITY_WEIGHT;
+        ) * params.queenMobilityWeight;
     }
 
     return score;
@@ -534,7 +506,8 @@ bool canBeChallengedByEnemyPawn(
 
 int evaluateKnightOutposts(
     const Board& board,
-    Color color
+    Color color,
+    const EvalParams& params
 ) {
     const int offset =
         color == Color::WHITE ? 0 : 6;
@@ -577,7 +550,7 @@ int evaluateKnightOutposts(
             );
 
         if (protectedByPawn && !challengeable) {
-            score += KNIGHT_OUTPOST_BONUS;
+            score += params.knightOutpostBonus;
         }
     }
 
@@ -600,7 +573,7 @@ int findKingSquare(const Board& board, Color color) {
     return std::countr_zero(king);
 }
 
-int evaluatePawnShield(const Board& board, Color color, int kingSquare) {
+int evaluatePawnShield(const Board& board, Color color, int kingSquare, const EvalParams& params) {
     const int relativeKing = relativeSquare(kingSquare, color);
     const int kingFile = relativeKing % 8;
     const int kingRank = relativeKing / 8;
@@ -625,14 +598,14 @@ int evaluatePawnShield(const Board& board, Color color, int kingSquare) {
             : (relativeSquareIndex ^ 56);
 
         if (getBit(friendlyPawns, actualSquare)) {
-            score += PAWN_SHIELD_BONUS;
+            score += params.pawnShieldBonus;
         }
     }
 
     return score;
 }
 
-int evaluateKingFileExposure(const Board& board, Color color, int kingSquare) {
+int evaluateKingFileExposure(const Board& board, Color color, int kingSquare, const EvalParams& params) {
     const int relativeKing = relativeSquare(kingSquare, color);
     const int kingFile = relativeKing % 8;
     const int kingRank = relativeKing / 8;
@@ -658,16 +631,16 @@ int evaluateKingFileExposure(const Board& board, Color color, int kingSquare) {
         const bool hasEnemyPawn = (enemyPawns & fileMask) != EMPTY_BB;
 
         if (!hasFriendlyPawn && !hasEnemyPawn) {
-            score -= OPEN_KING_FILE_PENALTY;
+            score -= params.openKingFilePenalty;
         } else if (!hasFriendlyPawn && hasEnemyPawn) {
-            score -= SEMI_OPEN_KING_FILE_PENALTY;
+            score -= params.semiOpenKingFilePenalty;
         }
     }
 
     return score;
 }
 
-int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare) {
+int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare, const EvalParams& params) {
     const Color enemyColor =
         color == Color::WHITE ? Color::BLACK : Color::WHITE;
     const int enemyOffset = enemyColor == Color::WHITE ? 0 : 6;
@@ -686,7 +659,7 @@ int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare) {
         const int square = std::countr_zero(pieces);
         pieces &= pieces - 1;
         addPressure(pawnAttacks(enemyColor, static_cast<Square>(square)),
-                    PAWN_KING_PRESSURE_WEIGHT);
+                    params.pawnKingPressureWeight);
     }
 
     pieces = board.pieces[enemyOffset + 1];
@@ -694,7 +667,7 @@ int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare) {
         const int square = std::countr_zero(pieces);
         pieces &= pieces - 1;
         addPressure(knightAttacks(static_cast<Square>(square)),
-                    KNIGHT_KING_PRESSURE_WEIGHT);
+                    params.knightKingPressureWeight);
     }
 
     pieces = board.pieces[enemyOffset + 2];
@@ -702,7 +675,7 @@ int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare) {
         const int square = std::countr_zero(pieces);
         pieces &= pieces - 1;
         addPressure(bishopAttacks(static_cast<Square>(square), board.allOccupancy),
-                    BISHOP_KING_PRESSURE_WEIGHT);
+                    params.bishopKingPressureWeight);
     }
 
     pieces = board.pieces[enemyOffset + 3];
@@ -710,7 +683,7 @@ int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare) {
         const int square = std::countr_zero(pieces);
         pieces &= pieces - 1;
         addPressure(rookAttacks(static_cast<Square>(square), board.allOccupancy),
-                    ROOK_KING_PRESSURE_WEIGHT);
+                    params.rookKingPressureWeight);
     }
 
     pieces = board.pieces[enemyOffset + 4];
@@ -718,20 +691,20 @@ int evaluateEnemyKingPressure(const Board& board, Color color, int kingSquare) {
         const int square = std::countr_zero(pieces);
         pieces &= pieces - 1;
         addPressure(queenAttacks(static_cast<Square>(square), board.allOccupancy),
-                    QUEEN_KING_PRESSURE_WEIGHT);
+                    params.queenKingPressureWeight);
     }
 
     pieces = board.pieces[enemyOffset + 5];
     if (pieces != EMPTY_BB) {
         const int square = std::countr_zero(pieces);
         addPressure(kingAttacks(static_cast<Square>(square)),
-                    KING_KING_PRESSURE_WEIGHT);
+                    params.kingKingPressureWeight);
     }
 
     return pressure;
 }
 
-int evaluateKingPlacement(Color color, int kingSquare) {
+int evaluateKingPlacement(Color color, int kingSquare, const EvalParams& params) {
     const int relativeKing = relativeSquare(kingSquare, color);
     const int file = relativeKing % 8;
     const int rank = relativeKing / 8;
@@ -739,22 +712,22 @@ int evaluateKingPlacement(Color color, int kingSquare) {
     // A modest positional bonus for a king on c1/g1 (or c8/g8).
     // This is not proof that castling occurred.
     if (rank == 0 && (file == 2 || file == 6)) {
-        return KING_SIDE_PLACEMENT_BONUS;
+        return params.kingSidePlacementBonus;
     }
 
     return 0;
 }
 
-int evaluateKingSafety(const Board& board, Color color) {
+int evaluateKingSafety(const Board& board, Color color, const EvalParams& params) {
     const int kingSquare = findKingSquare(board, color);
     if (kingSquare < 0) {
         return 0;
     }
 
-    return evaluatePawnShield(board, color, kingSquare)
-         + evaluateKingFileExposure(board, color, kingSquare)
-         - evaluateEnemyKingPressure(board, color, kingSquare)
-         + evaluateKingPlacement(color, kingSquare);
+    return evaluatePawnShield(board, color, kingSquare, params)
+         + evaluateKingFileExposure(board, color, kingSquare, params)
+         - evaluateEnemyKingPressure(board, color, kingSquare, params)
+         + evaluateKingPlacement(color, kingSquare, params);
 }
 
 } // anonymous namespace
@@ -765,22 +738,26 @@ int evaluateKingSafety(const Board& board, Color color) {
 // ============================================================
 
 int evaluateMaterial(const Position& position) {
+    return evaluateMaterial(position, DEFAULT_EVAL_PARAMS);
+}
+
+int evaluateMaterial(const Position& position, const EvalParams& params) {
     const Board& board = position.board;
 
     int whiteScore = 0;
     int blackScore = 0;
 
-    whiteScore += countBits(board.pieces[0]) * PAWN_VALUE;
-    whiteScore += countBits(board.pieces[1]) * KNIGHT_VALUE;
-    whiteScore += countBits(board.pieces[2]) * BISHOP_VALUE;
-    whiteScore += countBits(board.pieces[3]) * ROOK_VALUE;
-    whiteScore += countBits(board.pieces[4]) * QUEEN_VALUE;
+    whiteScore += countBits(board.pieces[0]) * params.pawnValue;
+    whiteScore += countBits(board.pieces[1]) * params.knightValue;
+    whiteScore += countBits(board.pieces[2]) * params.bishopValue;
+    whiteScore += countBits(board.pieces[3]) * params.rookValue;
+    whiteScore += countBits(board.pieces[4]) * params.queenValue;
 
-    blackScore += countBits(board.pieces[6]) * PAWN_VALUE;
-    blackScore += countBits(board.pieces[7]) * KNIGHT_VALUE;
-    blackScore += countBits(board.pieces[8]) * BISHOP_VALUE;
-    blackScore += countBits(board.pieces[9]) * ROOK_VALUE;
-    blackScore += countBits(board.pieces[10]) * QUEEN_VALUE;
+    blackScore += countBits(board.pieces[6]) * params.pawnValue;
+    blackScore += countBits(board.pieces[7]) * params.knightValue;
+    blackScore += countBits(board.pieces[8]) * params.bishopValue;
+    blackScore += countBits(board.pieces[9]) * params.rookValue;
+    blackScore += countBits(board.pieces[10]) * params.queenValue;
 
     return whiteScore - blackScore;
 }
@@ -791,28 +768,32 @@ int evaluateMaterial(const Position& position) {
 // ============================================================
 
 int evaluatePosition(const Position& position) {
+    return evaluatePosition(position, DEFAULT_EVAL_PARAMS);
+}
+
+int evaluatePosition(const Position& position, const EvalParams& params) {
     const Board& board = position.board;
 
     const int materialScore =
-        evaluateMaterial(position);
+        evaluateMaterial(position, params);
 
     const int whiteScore =
-        evaluatePiecePositions(board, Color::WHITE) +
-        evaluatePawnStructure(board, Color::WHITE) +
-        evaluateBishops(board, Color::WHITE) +
-        evaluateRooks(board, Color::WHITE) +
-        evaluateMobility(board, Color::WHITE) +
-        evaluateKnightOutposts(board, Color::WHITE) +
-        evaluateKingSafety(board, Color::WHITE);
+        evaluatePiecePositions(board, Color::WHITE, params) +
+        evaluatePawnStructure(board, Color::WHITE, params) +
+        evaluateBishops(board, Color::WHITE, params) +
+        evaluateRooks(board, Color::WHITE, params) +
+        evaluateMobility(board, Color::WHITE, params) +
+        evaluateKnightOutposts(board, Color::WHITE, params) +
+        evaluateKingSafety(board, Color::WHITE, params);
 
     const int blackScore =
-        evaluatePiecePositions(board, Color::BLACK) +
-        evaluatePawnStructure(board, Color::BLACK) +
-        evaluateBishops(board, Color::BLACK) +
-        evaluateRooks(board, Color::BLACK) +
-        evaluateMobility(board, Color::BLACK) +
-        evaluateKnightOutposts(board, Color::BLACK) +
-        evaluateKingSafety(board, Color::BLACK);
+        evaluatePiecePositions(board, Color::BLACK, params) +
+        evaluatePawnStructure(board, Color::BLACK, params) +
+        evaluateBishops(board, Color::BLACK, params) +
+        evaluateRooks(board, Color::BLACK, params) +
+        evaluateMobility(board, Color::BLACK, params) +
+        evaluateKnightOutposts(board, Color::BLACK, params) +
+        evaluateKingSafety(board, Color::BLACK, params);
 
     return materialScore + whiteScore - blackScore;
 }

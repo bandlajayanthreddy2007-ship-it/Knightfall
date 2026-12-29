@@ -84,13 +84,11 @@ void testPawnStructure() {
     check(evaluatePosition(position) > isolatedScore,
           "Isolated pawns are penalised relative to connected pawns");
 
-    // White passed pawn on e6.
     if (!load(position, "7k/8/4P3/8/8/8/8/K7 w - - 0 1",
               "Advanced passed pawn FEN parses")) return;
 
     const int advancedScore = evaluatePosition(position);
 
-    // White passed pawn on e4.
     if (!load(position, "7k/8/8/8/4P3/8/8/K7 w - - 0 1",
               "Less advanced passed pawn FEN parses")) return;
 
@@ -99,10 +97,6 @@ void testPawnStructure() {
     check(advancedScore > lessAdvancedScore,
           "More advanced passed pawn receives a larger bonus");
 
-    // Vertical mirror with colours exchanged:
-    // White pawn e6 -> Black pawn e3.
-    // White king a1 -> Black king a8.
-    // Black king h8 -> White king h1.
     if (!load(position, "k7/8/8/8/8/4p3/8/7K b - - 0 1",
               "Mirrored black passed pawn FEN parses")) return;
 
@@ -140,9 +134,6 @@ void testBishopPair() {
 
     const int whiteScore = evaluatePosition(position);
 
-    // White bishops b1 and d1 -> Black bishops b8 and d8.
-    // White king a1 -> Black king a8.
-    // Black king h8 -> White king h1.
     if (!load(position, "kb1b4/8/8/8/8/8/8/7K b - - 0 1",
               "Mirrored black bishop pair FEN parses")) return;
 
@@ -194,10 +185,6 @@ void testKnightOutpost() {
 
     const int whiteScore = evaluatePosition(position);
 
-    // White knight d4 -> Black knight d5.
-    // White pawn c3 -> Black pawn c6.
-    // White king a1 -> Black king a8.
-    // Black king h8 -> White king h1.
     if (!load(position, "k7/8/2p5/3n4/8/8/8/7K b - - 0 1",
               "Mirrored black knight outpost FEN parses")) return;
 
@@ -241,15 +228,74 @@ void testKingSafety() {
     check(pressuredScore < evaluatePosition(position),
           "Enemy knight pressure reduces king safety evaluation");
 
-    // Vertical mirror:
-    // White king g1 -> Black king g8.
-    // White pawns f2, g2, h2 -> Black pawns f7, g7, h7.
-    // Black king h8 -> White king h1.
     if (!load(position, "6k1/5ppp/8/8/8/8/8/7K b - - 0 1",
               "Mirrored black pawn shield FEN parses")) return;
 
     check(shieldedScore == -evaluatePosition(position),
           "King safety evaluation is colour-symmetric");
+}
+
+// ------------------------------------------------------------
+// Evaluation parameterization tests
+// ------------------------------------------------------------
+
+void testDefaultParameterEquivalence() {
+    Position position;
+    const EvalParams params{};
+
+    if (!load(position,
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "Default equivalence starting position FEN parses")) return;
+
+    check(evaluateMaterial(position) == evaluateMaterial(position, params),
+          "Default material parameters preserve original evaluation");
+
+    check(evaluatePosition(position) == evaluatePosition(position, params),
+          "Default parameters preserve original position evaluation");
+
+    if (!load(position,
+        "7k/8/8/8/3N4/8/8/K7 w - - 0 1",
+        "Default equivalence positional FEN parses")) return;
+
+    check(evaluatePosition(position) == evaluatePosition(position, params),
+          "Default parameters preserve positional evaluation");
+}
+
+void testCustomMaterialWeights() {
+    Position position;
+
+    if (!load(position,
+        "7k/8/8/8/8/8/4P3/K7 w - - 0 1",
+        "Custom material FEN parses")) return;
+
+    EvalParams params{};
+    params.pawnValue = 175;
+
+    check(evaluateMaterial(position, params) == 175,
+          "Custom pawn value changes material evaluation");
+
+    params.pawnValue = 125;
+
+    check(evaluateMaterial(position, params) == 125,
+          "Updated pawn value is reflected in material evaluation");
+}
+
+void testCustomPositionalWeights() {
+    Position position;
+
+    if (!load(position,
+        "7k/8/8/8/3N4/8/8/K7 w - - 0 1",
+        "Custom positional FEN parses")) return;
+
+    const int defaultScore = evaluatePosition(position);
+
+    EvalParams params{};
+    params.knightCentralizationWeight = 0;
+
+    const int modifiedScore = evaluatePosition(position, params);
+
+    check(defaultScore > modifiedScore,
+          "Setting knight centralization weight to zero removes its bonus");
 }
 
 } // namespace
@@ -265,6 +311,10 @@ int main() {
     testKnightOutpost();
     testKingSafety();
 
+    testDefaultParameterEquivalence();
+    testCustomMaterialWeights();
+    testCustomPositionalWeights();
+
     if (failures == 0) {
         std::cout << "\nAll evaluation tests passed!\n";
         return 0;
@@ -273,7 +323,3 @@ int main() {
     std::cerr << "\n" << failures << " evaluation test(s) failed.\n";
     return 1;
 }
-
-
-
-   
