@@ -703,3 +703,50 @@ add_tuning_test(test_optimizer
     src/core/evaluation.cpp
     ${KNIGHTFALL_TUNING_CORE_SOURCES}
 )
+
+
+# ============================================================
+# PGN Dataset Builder Utility
+# ============================================================
+
+add_executable(build_dataset
+    tools/build_dataset.cpp
+    src/tuning/pgn.cpp
+    src/tuning/san.cpp
+    src/tuning/replay.cpp
+    src/tuning/dataset.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+target_include_directories(build_dataset PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(build_dataset PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(build_dataset)
+
+
+# ============================================================
+# Baseline Texel Evaluation Utility
+# ============================================================
+
+add_executable(evaluate_baseline
+    tools/evaluate_baseline.cpp
+    src/tuning/texel.cpp
+    src/tuning/dataset.cpp
+    src/core/evaluation.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+target_include_directories(evaluate_baseline PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(evaluate_baseline PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(evaluate_baseline)

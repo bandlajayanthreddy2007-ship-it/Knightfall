@@ -2,3 +2,15 @@
 /build-release/
 build/
 cmake-build-*/
+# Local development files
+.vscode/
+benchmark_current.txt
+benchmark_lmr.txt
+benchmark_pvs.txt
+benchmark_release.txt
+benchmark_tt.txt
+lmr_diagnostics.patch
+perft_output.txt
+
+# Experimental datasets
+data/
