@@ -27,52 +27,98 @@ struct ParameterDescriptor {
     const char* name;
     int EvalParams::*member;
     int initialStep;
+    int minimum;
+    int maximum;
 };
 
 const std::vector<ParameterDescriptor>& parameters() {
     static const std::vector<ParameterDescriptor> descriptors = {
-        {"pawnValue", &EvalParams::pawnValue, 20},
-        {"knightValue", &EvalParams::knightValue, 20},
-        {"bishopValue", &EvalParams::bishopValue, 20},
-        {"rookValue", &EvalParams::rookValue, 20},
-        {"queenValue", &EvalParams::queenValue, 20},
+        {"pawnAdvancementWeight",
+         &EvalParams::pawnAdvancementWeight, 2, 0, 20},
 
-        {"pawnAdvancementWeight", &EvalParams::pawnAdvancementWeight, 2},
-        {"pawnCentralFileBonus", &EvalParams::pawnCentralFileBonus, 2},
-        {"knightCentralizationWeight", &EvalParams::knightCentralizationWeight, 2},
-        {"bishopCentralizationWeight", &EvalParams::bishopCentralizationWeight, 2},
-        {"rookAdvancementWeight", &EvalParams::rookAdvancementWeight, 2},
-        {"queenCentralizationWeight", &EvalParams::queenCentralizationWeight, 2},
+        {"pawnCentralFileBonus",
+         &EvalParams::pawnCentralFileBonus, 2, 0, 30},
 
-        {"doubledPawnPenalty", &EvalParams::doubledPawnPenalty, 2},
-        {"isolatedPawnPenalty", &EvalParams::isolatedPawnPenalty, 2},
-        {"passedPawnRankBonus", &EvalParams::passedPawnRankBonus, 2},
+        {"knightCentralizationWeight",
+         &EvalParams::knightCentralizationWeight, 2, 0, 20},
 
-        {"bishopPairBonus", &EvalParams::bishopPairBonus, 2},
-        {"badBishopPenalty", &EvalParams::badBishopPenalty, 2},
+        {"bishopCentralizationWeight",
+         &EvalParams::bishopCentralizationWeight, 2, 0, 15},
 
-        {"openFileBonus", &EvalParams::openFileBonus, 2},
-        {"semiOpenFileBonus", &EvalParams::semiOpenFileBonus, 2},
-        {"rookSeventhRankBonus", &EvalParams::rookSeventhRankBonus, 2},
+        {"rookAdvancementWeight",
+         &EvalParams::rookAdvancementWeight, 2, 0, 15},
 
-        {"knightMobilityWeight", &EvalParams::knightMobilityWeight, 2},
-        {"bishopMobilityWeight", &EvalParams::bishopMobilityWeight, 2},
-        {"rookMobilityWeight", &EvalParams::rookMobilityWeight, 2},
-        {"queenMobilityWeight", &EvalParams::queenMobilityWeight, 2},
+        {"queenCentralizationWeight",
+         &EvalParams::queenCentralizationWeight, 2, 0, 10},
 
-        {"knightOutpostBonus", &EvalParams::knightOutpostBonus, 2},
+        {"doubledPawnPenalty",
+         &EvalParams::doubledPawnPenalty, 2, 0, 40},
 
-        {"pawnShieldBonus", &EvalParams::pawnShieldBonus, 2},
-        {"openKingFilePenalty", &EvalParams::openKingFilePenalty, 2},
-        {"semiOpenKingFilePenalty", &EvalParams::semiOpenKingFilePenalty, 2},
-        {"kingSidePlacementBonus", &EvalParams::kingSidePlacementBonus, 2},
+        {"isolatedPawnPenalty",
+         &EvalParams::isolatedPawnPenalty, 2, 0, 40},
 
-        {"pawnKingPressureWeight", &EvalParams::pawnKingPressureWeight, 2},
-        {"knightKingPressureWeight", &EvalParams::knightKingPressureWeight, 2},
-        {"bishopKingPressureWeight", &EvalParams::bishopKingPressureWeight, 2},
-        {"rookKingPressureWeight", &EvalParams::rookKingPressureWeight, 2},
-        {"queenKingPressureWeight", &EvalParams::queenKingPressureWeight, 2},
-        {"kingKingPressureWeight", &EvalParams::kingKingPressureWeight, 2}
+        {"passedPawnRankBonus",
+         &EvalParams::passedPawnRankBonus, 2, 0, 40},
+
+        {"bishopPairBonus",
+         &EvalParams::bishopPairBonus, 2, 0, 60},
+
+        {"badBishopPenalty",
+         &EvalParams::badBishopPenalty, 2, 0, 30},
+
+        {"openFileBonus",
+         &EvalParams::openFileBonus, 2, 0, 60},
+
+        {"semiOpenFileBonus",
+         &EvalParams::semiOpenFileBonus, 2, 0, 40},
+
+        {"rookSeventhRankBonus",
+         &EvalParams::rookSeventhRankBonus, 2, 0, 60},
+
+        {"knightMobilityWeight",
+         &EvalParams::knightMobilityWeight, 2, 0, 12},
+
+        {"bishopMobilityWeight",
+         &EvalParams::bishopMobilityWeight, 2, 0, 12},
+
+        {"rookMobilityWeight",
+         &EvalParams::rookMobilityWeight, 2, 0, 12},
+
+        {"queenMobilityWeight",
+         &EvalParams::queenMobilityWeight, 2, 0, 12},
+
+        {"knightOutpostBonus",
+         &EvalParams::knightOutpostBonus, 2, 0, 60},
+
+        {"pawnShieldBonus",
+         &EvalParams::pawnShieldBonus, 2, 0, 40},
+
+        {"openKingFilePenalty",
+         &EvalParams::openKingFilePenalty, 2, 0, 60},
+
+        {"semiOpenKingFilePenalty",
+         &EvalParams::semiOpenKingFilePenalty, 2, 0, 40},
+
+        {"kingSidePlacementBonus",
+         &EvalParams::kingSidePlacementBonus, 2, 0, 40},
+
+        {"pawnKingPressureWeight",
+         &EvalParams::pawnKingPressureWeight, 2, 0, 12},
+
+        {"knightKingPressureWeight",
+         &EvalParams::knightKingPressureWeight, 2, 0, 20},
+
+        {"bishopKingPressureWeight",
+         &EvalParams::bishopKingPressureWeight, 2, 0, 20},
+
+        {"rookKingPressureWeight",
+         &EvalParams::rookKingPressureWeight, 2, 0, 20},
+
+        {"queenKingPressureWeight",
+         &EvalParams::queenKingPressureWeight, 2, 0, 30},
+
+        {"kingKingPressureWeight",
+         &EvalParams::kingKingPressureWeight, 2, 0, 12}
     };
 
     return descriptors;
@@ -82,16 +128,33 @@ bool validTarget(double target) {
     return target == 0.0 || target == 0.5 || target == 1.0;
 }
 
+bool validK(double k) {
+    return std::isfinite(k) && k > 0.0;
+}
+
 bool validateInitialParams(
     const EvalParams& params,
     std::vector<std::string>& errors
 ) {
+    // Material values are fixed during positional optimization,
+    // but they must still be valid.
+    if (params.pawnValue < 0 ||
+        params.knightValue < 0 ||
+        params.bishopValue < 0 ||
+        params.rookValue < 0 ||
+        params.queenValue < 0) {
+        errors.push_back("Material values cannot be negative.");
+    }
+
     for (const ParameterDescriptor& descriptor : parameters()) {
-        if (params.*(descriptor.member) < 0) {
+        const int value = params.*(descriptor.member);
+
+        if (value < descriptor.minimum ||
+            value > descriptor.maximum) {
             errors.push_back(
-                "Initial evaluation parameter '" +
+                "Initial parameter '" +
                 std::string(descriptor.name) +
-                "' cannot be negative."
+                "' is outside its permitted bounds."
             );
         }
     }
@@ -116,14 +179,16 @@ bool prepareSamples(
 
         if (sample.fen.empty()) {
             errors.push_back(
-                "Empty FEN at dataset sample " + std::to_string(i) + "."
+                "Empty FEN at dataset sample " +
+                std::to_string(i) + "."
             );
             continue;
         }
 
         if (!validTarget(sample.target)) {
             errors.push_back(
-                "Invalid target at dataset sample " + std::to_string(i) + "."
+                "Invalid target at dataset sample " +
+                std::to_string(i) + "."
             );
             continue;
         }
@@ -166,6 +231,52 @@ double calculateLoss(
     return squaredErrorSum / static_cast<double>(samples.size());
 }
 
+double calculateRegularization(
+    const EvalParams& params,
+    const EvalParams& reference,
+    double strength
+) {
+    if (strength == 0.0) {
+        return 0.0;
+    }
+
+    double penaltySum = 0.0;
+
+    for (const ParameterDescriptor& descriptor : parameters()) {
+        const double value =
+            static_cast<double>(params.*(descriptor.member));
+
+        const double referenceValue =
+            static_cast<double>(reference.*(descriptor.member));
+
+        const double scale = std::max(10.0, std::abs(referenceValue));
+
+        const double normalizedDifference =
+            (value - referenceValue) / scale;
+
+        penaltySum +=
+            normalizedDifference * normalizedDifference;
+    }
+
+    return strength *
+        penaltySum / static_cast<double>(parameters().size());
+}
+
+double calculateObjective(
+    const std::vector<PreparedSample>& samples,
+    const EvalParams& params,
+    const EvalParams& reference,
+    double k,
+    double regularizationStrength
+) {
+    return calculateLoss(samples, params, k)
+         + calculateRegularization(
+               params,
+               reference,
+               regularizationStrength
+           );
+}
+
 } // namespace
 
 OptimizerResult optimizeEvalParams(
@@ -176,7 +287,7 @@ OptimizerResult optimizeEvalParams(
     OptimizerResult result;
     result.params = initialParams;
 
-    if (!std::isfinite(options.k) || options.k <= 0.0) {
+    if (!validK(options.k)) {
         result.errors.push_back(
             "Optimizer K must be finite and positive."
         );
@@ -197,6 +308,14 @@ OptimizerResult optimizeEvalParams(
         return result;
     }
 
+    if (!std::isfinite(options.regularizationStrength) ||
+        options.regularizationStrength < 0.0) {
+        result.errors.push_back(
+            "Regularization strength must be finite and nonnegative."
+        );
+        return result;
+    }
+
     if (!validateInitialParams(initialParams, result.errors)) {
         return result;
     }
@@ -213,14 +332,24 @@ OptimizerResult optimizeEvalParams(
         options.k
     );
 
-    if (!std::isfinite(result.initialLoss)) {
+    result.initialObjective = calculateObjective(
+        prepared,
+        result.params,
+        initialParams,
+        options.k,
+        options.regularizationStrength
+    );
+
+    if (!std::isfinite(result.initialLoss) ||
+        !std::isfinite(result.initialObjective)) {
         result.errors.push_back(
-            "Initial evaluation loss is not finite."
+            "Initial evaluation objective is not finite."
         );
         return result;
     }
 
     result.finalLoss = result.initialLoss;
+    result.finalObjective = result.initialObjective;
 
     for (std::size_t pass = 0;
          pass < options.maxPasses &&
@@ -243,12 +372,11 @@ OptimizerResult optimizeEvalParams(
                     result.params.*(descriptor.member);
 
                 EvalParams bestParams = result.params;
+                double bestObjective = result.finalObjective;
                 double bestLoss = result.finalLoss;
 
-                // Try increasing the parameter.
-                if (currentValue <=
-                    std::numeric_limits<int>::max() - step) {
-
+                // Try increasing the parameter within its bounds.
+                if (currentValue <= descriptor.maximum - step) {
                     EvalParams candidate = result.params;
                     candidate.*(descriptor.member) = currentValue + step;
 
@@ -258,10 +386,18 @@ OptimizerResult optimizeEvalParams(
                         options.k
                     );
 
+                    const double candidateObjective =
+                        candidateLoss + calculateRegularization(
+                            candidate,
+                            initialParams,
+                            options.regularizationStrength
+                        );
+
                     ++result.evaluations;
 
-                    if (std::isfinite(candidateLoss) &&
-                        candidateLoss < bestLoss) {
+                    if (std::isfinite(candidateObjective) &&
+                        candidateObjective < bestObjective) {
+                        bestObjective = candidateObjective;
                         bestLoss = candidateLoss;
                         bestParams = candidate;
                     }
@@ -271,8 +407,8 @@ OptimizerResult optimizeEvalParams(
                     break;
                 }
 
-                // Try decreasing the parameter.
-                if (currentValue >= step) {
+                // Try decreasing the parameter within its bounds.
+                if (currentValue >= descriptor.minimum + step) {
                     EvalParams candidate = result.params;
                     candidate.*(descriptor.member) = currentValue - step;
 
@@ -282,18 +418,28 @@ OptimizerResult optimizeEvalParams(
                         options.k
                     );
 
+                    const double candidateObjective =
+                        candidateLoss + calculateRegularization(
+                            candidate,
+                            initialParams,
+                            options.regularizationStrength
+                        );
+
                     ++result.evaluations;
 
-                    if (std::isfinite(candidateLoss) &&
-                        candidateLoss < bestLoss) {
+                    if (std::isfinite(candidateObjective) &&
+                        candidateObjective < bestObjective) {
+                        bestObjective = candidateObjective;
                         bestLoss = candidateLoss;
                         bestParams = candidate;
                     }
                 }
 
-                if (bestLoss < result.finalLoss) {
+                if (bestObjective < result.finalObjective) {
                     result.params = bestParams;
                     result.finalLoss = bestLoss;
+                    result.finalObjective = bestObjective;
+
                     ++result.acceptedChanges;
                     passImproved = true;
                 } else {

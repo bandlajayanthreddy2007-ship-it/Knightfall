@@ -21,13 +21,22 @@ struct OptimizerOptions {
 
     // Hard limit on candidate parameter evaluations.
     std::size_t maxEvaluations = 10'000;
+
+    // L2-style regularization strength.
+    // Zero disables regularization.
+    double regularizationStrength = 0.01;
 };
 
 struct OptimizerResult {
     EvalParams params{};
 
+    // Raw Texel mean squared error.
     double initialLoss = 0.0;
     double finalLoss = 0.0;
+
+    // Texel loss plus regularization penalty.
+    double initialObjective = 0.0;
+    double finalObjective = 0.0;
 
     std::size_t evaluations = 0;
     std::size_t acceptedChanges = 0;

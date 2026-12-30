@@ -11,6 +11,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 enable_testing()
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(ZSTD REQUIRED IMPORTED_TARGET libzstd)
+
 # ============================================================
 # Common Compiler Warnings
 # ============================================================
@@ -73,6 +76,7 @@ add_executable(knightfall
     src/tuning/dataset.cpp
     src/tuning/texel.cpp
     src/tuning/optimizer.cpp
+    src/tuning/validation.cpp
 )
 
 target_include_directories(knightfall PRIVATE
@@ -704,6 +708,12 @@ add_tuning_test(test_optimizer
     ${KNIGHTFALL_TUNING_CORE_SOURCES}
 )
 
+# Dataset validation split tests
+add_tuning_test(test_validation
+    tests/test_validation.cpp
+    src/tuning/validation.cpp
+)
+
 
 # ============================================================
 # PGN Dataset Builder Utility
@@ -750,3 +760,75 @@ target_compile_options(evaluate_baseline PRIVATE
 )
 
 enable_debug_sanitizers(evaluate_baseline)
+
+# ============================================================
+# Evaluation Parameter Tuning Utility
+# ============================================================
+
+add_executable(tune_evaluation
+    tools/tune_evaluation.cpp
+    src/tuning/optimizer.cpp
+    src/tuning/texel.cpp
+    src/tuning/dataset.cpp
+    src/core/evaluation.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+target_include_directories(tune_evaluation PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(tune_evaluation PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(tune_evaluation)
+
+
+# ============================================================
+# Evaluation Tuning Validation Utility
+# ============================================================
+
+add_executable(validate_tuning
+    tools/validate_tuning.cpp
+    src/tuning/validation.cpp
+    src/tuning/optimizer.cpp
+    src/tuning/texel.cpp
+    src/tuning/dataset.cpp
+    src/core/evaluation.cpp
+    ${KNIGHTFALL_TUNING_CORE_SOURCES}
+)
+
+target_include_directories(validate_tuning PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(validate_tuning PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+enable_debug_sanitizers(validate_tuning)
+
+
+# ============================================================
+# Lichess Streaming PGN Collector
+# ============================================================
+
+add_executable(lichess_collector
+    tools/lichess_collector.cpp
+    src/tuning/pgn.cpp
+)
+
+target_include_directories(lichess_collector PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_compile_options(lichess_collector PRIVATE
+    ${KNIGHTFALL_WARNINGS}
+)
+
+target_link_libraries(lichess_collector PRIVATE
+    PkgConfig::ZSTD
+)
+
+enable_debug_sanitizers(lichess_collector)
