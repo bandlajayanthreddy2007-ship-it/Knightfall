@@ -562,6 +562,14 @@ target_compile_options(benchmark_search PRIVATE
     ${KNIGHTFALL_WARNINGS}
 )
 
+target_compile_definitions(benchmark_search PRIVATE
+    KNIGHTFALL_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}"
+    KNIGHTFALL_COMPILER_VERSION="${CMAKE_CXX_COMPILER_VERSION}"
+    KNIGHTFALL_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+)
+
+target_link_libraries(benchmark_search PRIVATE Threads::Threads)
+
 
 # ============================================================
 # Transposition Table Tests

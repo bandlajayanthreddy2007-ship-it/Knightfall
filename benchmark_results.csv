@@ -1,0 +1,37 @@
+compiler_id,compiler_version,build_type,hardware_threads,tt_enabled,lmr_enabled,min_depth,max_depth,warmup_runs,measured_runs,position,depth,score,best_move,nodes,tt_probes,tt_hits,tt_score_cutoffs,median_ms,nps,consistent,expected_move,expected_move_check
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Starting Position",2,0,"b1c3",107,20,0,0,1.936,55261,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Starting Position",3,38,"b1c3",634,79,16,0,4.639,136679,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Starting Position",4,0,"b1c3",1785,585,216,126,14.090,126688,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Starting Position",5,15,"b1c3",4806,1247,618,405,27.394,175441,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Starting Position",6,0,"b1c3",24827,5886,1937,1159,145.366,170789,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Starting Position",7,27,"b1c3",61079,17508,7164,4383,395.635,154382,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Capture Position",2,724,"h1h8",180,14,0,0,2.216,81229,true,"e4d5",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Capture Position",3,743,"e4d5",447,57,3,0,3.044,146839,true,"e4d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Capture Position",4,740,"e4d5",808,193,17,0,3.739,216116,true,"e4d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Capture Position",5,741,"e4d5",1899,424,40,5,6.943,273531,true,"e4d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Capture Position",6,740,"e4d5",5010,1535,87,12,14.711,340552,true,"e4d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Capture Position",7,736,"e4d5",12372,3909,243,77,32.234,383820,true,"e4d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Promotion Position",2,936,"a7a8q",58,7,0,0,1.570,36944,true,"a7a8q",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Promotion Position",3,958,"a7a8q",279,24,2,0,1.915,145715,true,"a7a8q",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Promotion Position",4,942,"a7a8q",700,146,9,0,2.530,276636,true,"a7a8q",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Promotion Position",5,954,"a7a8q",3033,413,18,0,7.329,413850,true,"a7a8q",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Promotion Position",6,949,"a7a8q",6758,1791,48,0,16.214,416789,true,"a7a8q",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Promotion Position",7,954,"a7a8q",22486,4712,255,91,42.053,534700,true,"a7a8q",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Poisoned Capture",2,281,"d1e2",105,18,0,0,1.949,53865,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Poisoned Capture",3,306,"d1h5",959,64,1,0,4.427,216634,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Poisoned Capture",4,287,"d1h5",3088,584,14,10,10.220,302156,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Poisoned Capture",5,306,"d1h5",9917,1362,49,29,27.620,359055,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Poisoned Capture",6,306,"d1h5",26767,4839,173,123,85.019,314836,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Poisoned Capture",7,307,"d1h5",75255,14243,655,505,193.167,389585,true,"",false
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"X-ray Exchange",2,941,"a5d5",278,28,0,0,2.486,111845,true,"a5d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"X-ray Exchange",3,954,"a5d5",1748,95,3,0,8.170,213950,true,"a5d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"X-ray Exchange",4,949,"a5d5",5557,1091,16,5,21.820,254678,true,"a5d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"X-ray Exchange",5,954,"a5d5",15509,2356,54,12,58.232,266329,true,"a5d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"X-ray Exchange",6,953,"a5d5",54296,8044,196,117,210.569,257853,true,"a5d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"X-ray Exchange",7,961,"a5d5",147636,28554,931,562,553.839,266568,true,"a5d5",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Quiet Tactical Position",2,29999,"g6g7",75,15,0,0,1.613,46509,true,"g6g7",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Quiet Tactical Position",3,29999,"g6g7",566,43,0,0,2.474,228761,true,"g6g7",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Quiet Tactical Position",4,29999,"g6g7",1315,421,0,0,3.863,340411,true,"g6g7",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Quiet Tactical Position",5,29999,"g6g7",5575,910,0,0,10.294,541578,true,"g6g7",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Quiet Tactical Position",6,29999,"g6g7",19300,4402,0,0,32.690,590396,true,"g6g7",true
+"GNU","11.4.0","Release",2,true,true,2,7,1,5,"Quiet Tactical Position",7,29999,"g6g7",60961,14548,0,0,103.168,590888,true,"g6g7",true
