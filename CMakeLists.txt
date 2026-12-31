@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 enable_testing()
 
 find_package(PkgConfig REQUIRED)
+find_package(Threads REQUIRED)
 pkg_check_modules(ZSTD REQUIRED IMPORTED_TARGET libzstd)
 
 # ============================================================
@@ -86,6 +87,8 @@ target_include_directories(knightfall PRIVATE
 target_compile_options(knightfall PRIVATE
     ${KNIGHTFALL_WARNINGS}
 )
+
+target_link_libraries(knightfall PRIVATE Threads::Threads)
 
 enable_debug_sanitizers(knightfall)
 
