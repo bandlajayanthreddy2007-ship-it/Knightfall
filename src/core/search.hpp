@@ -7,6 +7,7 @@
 #include "core/transposition_table.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -16,6 +17,13 @@ namespace knightfall {
 
 inline constexpr int SEARCH_MATE_SCORE = 30'000;
 inline constexpr int SEARCH_INFINITY = 32'000;
+
+// Optional wall-clock limits for UCI searches. Existing fixed-depth callers
+// retain their previous behaviour when both deadlines are unset.
+struct SearchLimits {
+    std::optional<std::chrono::steady_clock::time_point> softDeadline;
+    std::optional<std::chrono::steady_clock::time_point> hardDeadline;
+};
 
 // Diagnostic LMR policies. CURRENT preserves the engine's existing policy.
 enum class LMRPolicy {
@@ -98,7 +106,8 @@ SearchResult searchBestMove(
     int lmrPly1MinMoveIndex = -1,
     int lmrEnabledOnlyPly = -1,
     TranspositionTable* sharedTranspositionTable = nullptr,
-    std::atomic_bool* stopFlag = nullptr
+    std::atomic_bool* stopFlag = nullptr,
+    const SearchLimits& limits = SearchLimits{}
 );
 
 } // namespace knightfall

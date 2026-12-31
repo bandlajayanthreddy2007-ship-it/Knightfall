@@ -7,11 +7,14 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <iostream>
 #include <mutex>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -126,6 +129,128 @@ void stopAndJoin(std::thread& worker, std::atomic_bool& stopFlag) {
     stopFlag.store(false, std::memory_order_relaxed);
 }
 
+struct GoOptions {
+    int depth = 128;
+    bool infinite = false;
+    std::int64_t moveTimeMs = -1;
+    std::int64_t whiteTimeMs = -1;
+    std::int64_t blackTimeMs = -1;
+    std::int64_t whiteIncrementMs = 0;
+    std::int64_t blackIncrementMs = 0;
+    int movesToGo = 30;
+};
+
+// Keep UCI-provided durations within a practical range. This also makes all
+// subsequent millisecond arithmetic and steady_clock deadline additions safe.
+constexpr std::int64_t MAX_UCI_TIME_MS = 24LL * 60 * 60 * 1000;
+
+bool readNonNegative(std::istringstream& input, std::int64_t& value) {
+    std::int64_t parsed = 0;
+    if (!(input >> parsed) || parsed < 0) {
+        return false;
+    }
+    value = std::min(parsed, MAX_UCI_TIME_MS);
+    return true;
+}
+
+GoOptions parseGoOptions(std::istringstream& input) {
+    GoOptions options;
+    std::string token;
+
+    while (input >> token) {
+        if (token == "depth") {
+            int value = 0;
+            if (input >> value && value > 0) {
+                options.depth = std::min(value, 128);
+            }
+        } else if (token == "movetime") {
+            readNonNegative(input, options.moveTimeMs);
+        } else if (token == "wtime") {
+            readNonNegative(input, options.whiteTimeMs);
+        } else if (token == "btime") {
+            readNonNegative(input, options.blackTimeMs);
+        } else if (token == "winc") {
+            readNonNegative(input, options.whiteIncrementMs);
+        } else if (token == "binc") {
+            readNonNegative(input, options.blackIncrementMs);
+        } else if (token == "movestogo") {
+            std::int64_t value = 0;
+            if (readNonNegative(input, value) && value > 0) {
+                options.movesToGo = static_cast<int>(
+                    std::min<std::int64_t>(value, 1000)
+                );
+            }
+        } else if (token == "infinite") {
+            options.infinite = true;
+        } else if (token == "ponder") {
+            // Pondering is not implemented; continue parsing other limits.
+        } else {
+            // Unsupported UCI go tokens are ignored. Their following values
+            // are also read as tokens and ignored unless they are recognised
+            // option names.
+        }
+    }
+
+    return options;
+}
+
+SearchLimits makeSearchLimits(const GoOptions& options, Color sideToMove) {
+    SearchLimits limits;
+    if (options.infinite) {
+        return limits;
+    }
+
+    using Clock = std::chrono::steady_clock;
+    std::int64_t budgetMs = -1;
+
+    if (options.moveTimeMs >= 0) {
+        const std::int64_t reserve = std::min<std::int64_t>(
+            50,
+            std::max<std::int64_t>(5, options.moveTimeMs / 10)
+        );
+        budgetMs = std::max<std::int64_t>(1, options.moveTimeMs - reserve);
+    } else {
+        const std::int64_t remaining = sideToMove == Color::WHITE
+            ? options.whiteTimeMs
+            : options.blackTimeMs;
+        const std::int64_t increment = sideToMove == Color::WHITE
+            ? options.whiteIncrementMs
+            : options.blackIncrementMs;
+
+        if (remaining >= 0) {
+            const std::int64_t reserve = std::min<std::int64_t>(
+                500,
+                std::max<std::int64_t>(20, remaining / 20)
+            );
+            const std::int64_t usable = std::max<std::int64_t>(1, remaining - reserve);
+            const std::int64_t base = usable / options.movesToGo;
+            const std::int64_t incrementPart = increment * 4 / 5;
+            const std::int64_t softMs = std::clamp<std::int64_t>(
+                base + incrementPart,
+                1,
+                std::max<std::int64_t>(1, usable / 2)
+            );
+            budgetMs = std::min(
+                usable,
+                std::max(softMs + 50, softMs * 3 / 2)
+            );
+            limits.softDeadline = Clock::now() +
+                std::chrono::milliseconds(softMs);
+        }
+    }
+
+    if (budgetMs >= 0) {
+        const auto now = Clock::now();
+        if (!limits.softDeadline.has_value()) {
+            limits.softDeadline = now +
+                std::chrono::milliseconds(std::max<std::int64_t>(1, budgetMs * 3 / 4));
+        }
+        limits.hardDeadline = now + std::chrono::milliseconds(budgetMs);
+    }
+
+    return limits;
+}
+
 } // namespace
 
 int main() {
@@ -158,7 +283,6 @@ int main() {
             printLine("id author Knightfall");
             printLine("uciok");
         } else if (command == "isready") {
-            // UCI requires this response even while a search is running.
             printLine("readyok");
         } else if (command == "stop") {
             stopAndJoin(searchWorker, stopFlag);
@@ -179,16 +303,8 @@ int main() {
         } else if (command == "go") {
             stopAndJoin(searchWorker, stopFlag);
 
-            int depth = 8;
-            std::string option;
-            while (input >> option) {
-                if (option == "depth") {
-                    if (!(input >> depth) || depth < 1) {
-                        depth = 8;
-                    }
-                    break;
-                }
-            }
+            const GoOptions options = parseGoOptions(input);
+            const SearchLimits limits = makeSearchLimits(options, position.sideToMove);
 
             Position searchPosition = position;
             RepetitionHistory searchHistory = history;
@@ -205,7 +321,8 @@ int main() {
                 [searchPosition = std::move(searchPosition),
                  searchHistory = std::move(searchHistory),
                  fallbackMove,
-                 depth,
+                 depth = options.depth,
+                 limits,
                  &transpositionTable,
                  &stopFlag]() mutable {
                     SearchResult result = searchBestMove(
@@ -226,7 +343,8 @@ int main() {
                         -1,
                         -1,
                         &transpositionTable,
-                        &stopFlag
+                        &stopFlag,
+                        limits
                     );
 
                     if (result.completedDepth > 0) {

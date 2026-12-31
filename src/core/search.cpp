@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <array>
 #include <cstdint>
@@ -64,6 +65,7 @@ struct SearchContext {
     TranspositionTable localTranspositionTable{16};
     TranspositionTable* transpositionTable = nullptr;
     std::atomic_bool* stopFlag = nullptr;
+    SearchLimits limits{};
     bool stopped = false;
     bool useTranspositionTable = true;
     bool useTTScoreCutoffs = true;
@@ -93,6 +95,13 @@ bool shouldStop(SearchContext& context) {
         context.stopFlag->load(std::memory_order_relaxed)) {
         context.stopped = true;
     }
+
+    if (context.limits.hardDeadline.has_value() &&
+        std::chrono::steady_clock::now() >=
+            *context.limits.hardDeadline) {
+        context.stopped = true;
+    }
+
     return context.stopped;
 }
 
@@ -1053,7 +1062,8 @@ SearchResult searchBestMove(
     int lmrPly1MinMoveIndex,
     int lmrEnabledOnlyPly,
     TranspositionTable* sharedTranspositionTable,
-    std::atomic_bool* stopFlag
+    std::atomic_bool* stopFlag,
+    const SearchLimits& limits
 ) {
 
     SearchResult result;
@@ -1073,6 +1083,7 @@ SearchResult searchBestMove(
         ? sharedTranspositionTable
         : &context.localTranspositionTable;
     context.stopFlag = stopFlag;
+    context.limits = limits;
     context.useTranspositionTable = useTranspositionTable;
     context.useTTScoreCutoffs =
         useTranspositionTable && useTTScoreCutoffs;
@@ -1122,6 +1133,15 @@ SearchResult searchBestMove(
          ++currentDepth) {
 
         if (shouldStop(context)) {
+            break;
+        }
+
+        // Soft deadline: finish the current iteration, then avoid starting
+        // another one. The hard deadline remains active inside the search.
+        if (result.completedDepth > 0 &&
+            context.limits.softDeadline.has_value() &&
+            std::chrono::steady_clock::now() >=
+                *context.limits.softDeadline) {
             break;
         }
 
